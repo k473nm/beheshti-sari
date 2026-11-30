@@ -41,7 +41,7 @@ function downloadCard(item) {
   card.append(el('span', 'file-ext', (item.ext || '').toUpperCase()), el('b', '', item.title), el('small', 'muted', meta));
   if (item.description) card.append(el('p', '', item.description));
   const link = el('a', 'btn small', 'دانلود');
-  link.href = item.file;
+  link.href = /^(https?:|data:|\/)/i.test(item.file) ? item.file : `${SITE_ROOT}${item.file}`;
   link.download = `${item.title}.${item.ext}`;   // نام فایل دانلودی همان عنوان است
   card.append(link);
   return card;
