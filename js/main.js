@@ -58,10 +58,11 @@ async function renderChannels() {
     phoneCard.href = 'tel:+981133289129';
     phoneCard.setAttribute('aria-label', 'تماس با دبیرستان شهید بهشتی ساری');
     const phoneText = el('div');
-    phoneText.append(
-      el('b', '', 'شماره تماس'),
-      el('small', '', '+98 11 3328 9129')
-    );
+    const phoneNumber = el('small', '', '+98 11 3328 9129');
+    // جهت چپ‌به‌راست برای جلوگیری از جابه‌جایی علامت + و ارقام در متن فارسی
+    phoneNumber.setAttribute('dir', 'ltr');
+    phoneNumber.style.textAlign = 'right';
+    phoneText.append(el('b', '', 'شماره تماس'), phoneNumber);
     phoneCard.append(el('span', 'channel-icon', '☎'), phoneText);
     box.append(phoneCard);
   } catch (error) {
