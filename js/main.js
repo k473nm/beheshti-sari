@@ -39,7 +39,8 @@ async function renderChannels() {
   try {
     // فقط آدرس‌های http/https پذیرفته می‌شوند
     const channels = (await getData('channels')).filter(item => /^https?:\/\//i.test(item.url));
-    section.hidden = channels.length === 0;
+    // کارت‌های کانال و راه ارتباط تلفنی در یک ردیف/شبکه نمایش داده می‌شوند
+    section.hidden = false;
     for (const item of channels) {
       const platform = CHANNEL_PLATFORMS[item.platform] ?? { label: 'لینک', icon: '🔗' };
       const card = el('a', 'card channel');
@@ -51,6 +52,18 @@ async function renderChannels() {
       card.append(el('span', 'channel-icon', platform.icon), text);
       box.append(card);
     }
+
+    // شماره تماس مدرسه؛ با لمس کارت، شماره‌گیر دستگاه باز می‌شود
+    const phoneCard = el('a', 'card channel phone-channel');
+    phoneCard.href = 'tel:+981133289129';
+    phoneCard.setAttribute('aria-label', 'تماس با دبیرستان شهید بهشتی ساری');
+    const phoneText = el('div');
+    phoneText.append(
+      el('b', '', 'شماره تماس'),
+      el('small', '', '+98 11 3328 9129')
+    );
+    phoneCard.append(el('span', 'channel-icon', '☎'), phoneText);
+    box.append(phoneCard);
   } catch (error) {
     console.error(error);
     section.hidden = true;
