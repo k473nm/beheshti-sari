@@ -1,5 +1,9 @@
 // کدهای مشترک همه‌ی صفحه‌ها
 
+const SITE_ROOT = location.pathname.includes('/pages/') ? '../' : './';
+const PAGE_PREFIX = location.pathname.includes('/pages/') ? '' : 'pages/';
+
+
 // ---------- منوی موبایل ----------
 const menuButton = document.querySelector('.menu-toggle');
 const nav = document.getElementById('nav');
@@ -14,7 +18,7 @@ if (menuButton && nav) {
 
 // ---------- خواندن داده از فایل JSON ----------
 async function getData(name) {
-  const response = await fetch(`data/${name}.json`);
+  const response = await fetch(`${SITE_ROOT}data/${name}.json`);
   if (!response.ok) throw new Error(`فایل ${name}.json پیدا نشد`);
   return response.json();
 }
@@ -30,7 +34,7 @@ function el(tag, className, text) {
 // ---------- عکس بالای کارت ----------
 function cardImage(path, alt = '') {
   const img = el('img', 'news-img');
-  img.src = path;
+  img.src = /^(https?:|data:|\/)/i.test(path) ? path : `${SITE_ROOT}${path}`;
   img.alt = alt;
   img.loading = 'lazy';
   return img;
@@ -39,7 +43,7 @@ function cardImage(path, alt = '') {
 // ---------- کارت خبر (لینک به صفحه‌ی همان خبر) ----------
 function newsCard(item) {
   const card = el('a', 'card news-card');
-  card.href = `news.html?id=${encodeURIComponent(item.id)}`;
+  card.href = `${PAGE_PREFIX}news.html?id=${encodeURIComponent(item.id)}`;
   if (item.image) card.append(cardImage(item.image));
   card.append(el('time', '', item.date), el('b', '', item.title), el('p', '', item.summary));
   return card;
@@ -64,7 +68,7 @@ if (footerText) {
   footerText.addEventListener('click', () => {
     const now = Date.now();
     taps = [...taps.filter(time => now - time < 3000), now];
-    if (taps.length >= 5) location.href = 'admin.html';
+    if (taps.length >= 5) location.href = `${PAGE_PREFIX}admin.html`;
   });
 }
 
