@@ -32,7 +32,7 @@ function showArticle(item) {
   article.append(el('time', '', item.date), el('h1', '', item.title));
     if (item.image) {
     const img = el('img', 'article-img');
-    img.src = item.image;
+    img.src = /^(https?:|data:|\/)/i.test(item.image) ? item.image : `${SITE_ROOT}${item.image}`;
     img.alt = item.title;
     article.append(img);
   }
