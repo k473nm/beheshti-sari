@@ -45,6 +45,7 @@ function newsCard(item) {
   const card = el('a', 'card news-card');
   card.href = `${PAGE_PREFIX}news.html?id=${encodeURIComponent(item.id)}`;
   if (item.image) card.append(cardImage(item.image));
+  if (item.video) card.append(el('span', 'news-video-badge', '▶ ویدیو دارد'));
   card.append(el('time', '', item.date), el('b', '', item.title), el('p', '', item.summary));
   return card;
 }
