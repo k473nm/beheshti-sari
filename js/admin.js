@@ -36,7 +36,7 @@ function button(text, onClick, className = '') {
 }
 
 const nextId = data => data.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-const isUpload = field => field.kind === 'image' || field.kind === 'file';
+const isUpload = field => ['image', 'file', 'video'].includes(field.kind);
 const fileExtension = name => (name.includes('.') ? name.split('.').pop().toLowerCase() : '');
 
 // کوچک کردن عکس قبل از آپلود (حداکثر عرض ۱۲۰۰ پیکسل)
@@ -59,14 +59,12 @@ function resizeImage(file, maxWidth = 1200, quality = 0.85) {
 }
 
 // نوع و حجم فایل را قبل از آپلود بررسی می‌کند
-function checkUpload(file) {
+function checkUpload(file, field) {
   const ext = fileExtension(file.name);
-  if (!UPLOAD_EXTENSIONS.includes(ext)) {
-    throw new FormError(`نوع فایل «${ext || 'نامشخص'}» مجاز نیست. فقط: ${UPLOAD_EXTENSIONS.join('، ')}`);
-  }
-  if (file.size > UPLOAD_MAX_MB * 1024 * 1024) {
-    throw new FormError(`حجم فایل (${formatSize(file.size)}) بیشتر از ${faDigits(UPLOAD_MAX_MB)} مگابایت است.`);
-  }
+  const allowed = field.kind === 'video' ? ['mp4', 'webm'] : UPLOAD_EXTENSIONS;
+  const maxMb = field.kind === 'video' ? VIDEO_MAX_MB : UPLOAD_MAX_MB;
+  if (!allowed.includes(ext)) throw new FormError(field.kind === 'video' ? 'فقط ویدیوهای MP4 و WebM قابل بارگذاری هستند.' : `نوع فایل «${ext || 'نامشخص'}» مجاز نیست. فقط: ${UPLOAD_EXTENSIONS.join('، ')}`);
+  if (file.size > maxMb * 1024 * 1024) throw new FormError(`حجم فایل (${formatSize(file.size)}) بیشتر از ${faDigits(maxMb)} مگابایت است.`);
 }
 
 // ---------- ساخت فیلد و اعتبارسنجی ----------
@@ -82,6 +80,7 @@ function buildField(field) {
     input = el('input');
     input.type = isUpload(field) ? 'file' : 'text';
     if (field.kind === 'image') input.accept = 'image/*';
+    if (field.kind === 'video') input.accept = 'video/mp4,video/webm,.mp4,.webm';
     if (field.kind === 'file') input.accept = UPLOAD_EXTENSIONS.map(ext => `.${ext}`).join(',');
     if (['date', 'year', 'url'].includes(field.kind)) {
       input.dir = 'ltr';
@@ -119,7 +118,7 @@ function parseField(field, raw) {
 
 // ---------- ویرایشگر یک بخش ----------
 function createEditor(config) {
-  const uploadField = config.fields.find(isUpload);
+  const uploadFields = config.fields.filter(isUpload);
   const controls = {};     // نام فیلد → عنصر ورودی
   let items = [];          // فهرست فعلی
   let editingId = null;    // null یعنی فرم «ثبت جدید» است
@@ -134,18 +133,29 @@ function createEditor(config) {
     form.append(wrapper);
   }
 
-  // پیش‌نمایش عکس، یا نام و حجم فایل انتخاب‌شده
-  const preview = el('img', 'preview');
-  const fileInfo = el('p', 'muted');
-  const keepNote = el('p', 'muted', 'مورد فعلی حفظ می‌شود؛ برای تعویض، فایل جدید انتخاب کن.');
-  preview.alt = '';
-  if (uploadField) {
-    form.append(keepNote, fileInfo, preview);
-    controls[uploadField.name].addEventListener('change', () => {
-      const file = controls[uploadField.name].files[0];
-      preview.hidden = !(file && uploadField.kind === 'image');
-      if (!preview.hidden) preview.src = URL.createObjectURL(file);
-      fileInfo.textContent = file && uploadField.kind === 'file' ? `${file.name} — ${formatSize(file.size)}` : '';
+  // پیش‌نمایش جداگانه برای عکس و ویدیو؛ فایل قبلی هنگام ویرایش حفظ می‌شود.
+  const uploadUi = {};
+  for (const field of uploadFields) {
+    const note = el('p', 'muted', 'فایل فعلی حفظ می‌شود؛ برای جایگزینی، فایل جدید انتخاب کن.');
+    const info = el('p', 'muted');
+    const imagePreview = el('img', 'preview');
+    const videoPreview = el('video', 'video-preview');
+    imagePreview.alt = '';
+    videoPreview.controls = true;
+    videoPreview.playsInline = true;
+    videoPreview.preload = 'metadata';
+    note.hidden = true; imagePreview.hidden = true; videoPreview.hidden = true; info.hidden = true;
+    form.append(note, info, imagePreview, videoPreview);
+    uploadUi[field.name] = { note, info, imagePreview, videoPreview };
+    controls[field.name].addEventListener('change', () => {
+      const file = controls[field.name].files[0];
+      const ui = uploadUi[field.name];
+      ui.imagePreview.hidden = !(file && field.kind === 'image');
+      ui.videoPreview.hidden = !(file && field.kind === 'video');
+      ui.info.hidden = !file || field.kind === 'image' || field.kind === 'video';
+      if (!ui.imagePreview.hidden) ui.imagePreview.src = URL.createObjectURL(file);
+      if (!ui.videoPreview.hidden) ui.videoPreview.src = URL.createObjectURL(file);
+      ui.info.textContent = file ? `${file.name} — ${formatSize(file.size)}` : '';
     });
   }
 
@@ -167,9 +177,11 @@ function createEditor(config) {
       if (field.today) controls[field.name].value = field.digits === 'fa' ? faDigits(todayJalali()) : todayJalali();
       if (field.currentYear) controls[field.name].value = todayJalali().slice(0, 4);
     }
-    preview.hidden = true;
-    fileInfo.textContent = '';
-    keepNote.hidden = true;
+    for (const ui of Object.values(uploadUi)) {
+      ui.imagePreview.hidden = true;
+      ui.videoPreview.pause(); ui.videoPreview.removeAttribute('src'); ui.videoPreview.load();
+      ui.info.textContent = ''; ui.info.hidden = true; ui.note.hidden = true;
+    }
     cancel.hidden = true;
     heading.textContent = `${config.noun} جدید`;
     submit.textContent = `ثبت ${config.noun}`;
@@ -181,7 +193,7 @@ function createEditor(config) {
     for (const field of config.fields) {
       if (!isUpload(field)) controls[field.name].value = item[field.name] ?? '';
     }
-    keepNote.hidden = !(uploadField && item[uploadField.name]);
+    for (const field of uploadFields) uploadUi[field.name].note.hidden = !item[field.name];
     cancel.hidden = false;
     heading.textContent = `ویرایش ${config.noun}`;
     submit.textContent = 'ذخیره‌ی تغییرات';
@@ -196,12 +208,10 @@ function createEditor(config) {
       const value = parseField(field, controls[field.name].value.replace(/\r\n/g, '\n'));
       if (value !== undefined) values[field.name] = value;
     }
-    if (uploadField) {
-      const file = controls[uploadField.name].files[0];
-      if (!file && uploadField.required && editingId === null) {
-        throw new FormError(`لطفاً یک ${uploadField.kind === 'file' ? 'فایل' : 'عکس'} انتخاب کن.`);
-      }
-      if (file && uploadField.kind === 'file') checkUpload(file);
+    for (const field of uploadFields) {
+      const file = controls[field.name].files[0];
+      if (!file && field.required && editingId === null) throw new FormError(`لطفاً ${field.kind === 'video' ? 'یک ویدیو' : field.kind === 'file' ? 'یک فایل' : 'یک عکس'} انتخاب کن.`);
+      if (file && field.kind !== 'image') checkUpload(file, field);
     }
     const problem = config.validate?.(values);
     if (problem) throw new FormError(problem);
@@ -214,24 +224,25 @@ function createEditor(config) {
     const existing = editingId === null ? {} : data.find(entry => entry.id === editingId);
     if (!existing) throw new FormError('این مورد دیگر وجود ندارد. صفحه را رفرش کن.');
 
-    // فایل یا عکس قبلی (با ext و size) حفظ می‌شود، مگر اینکه مورد جدیدی انتخاب شود
+    // مسیر فایل‌های قبلی حفظ می‌شود، مگر اینکه فایل جایگزین بارگذاری شود.
     const kept = {};
-    if (uploadField) {
-      for (const key of [uploadField.name, 'ext', 'size']) {
-        if (existing[key] !== undefined) kept[key] = existing[key];
-      }
+    for (const field of uploadFields) {
+      const metadata = field.kind === 'video' ? ['videoExt', 'videoSize'] : field.kind === 'file' ? ['ext', 'size'] : [];
+      for (const key of [field.name, ...metadata]) if (existing[key] !== undefined) kept[key] = existing[key];
     }
     const item = { id: editingId ?? nextId(data), ...kept, ...values };
-
-    const oldPath = uploadField ? existing[uploadField.name] : undefined;
-    const file = uploadField && controls[uploadField.name].files[0];
-    if (file) {
-      const isImage = uploadField.kind === 'image';
+    const replacedPaths = [];
+    for (const field of uploadFields) {
+      const file = controls[field.name].files[0];
+      if (!file) continue;
+      const isImage = field.kind === 'image';
       const ext = isImage ? 'jpg' : fileExtension(file.name);
-      const path = `${uploadField.folder}/${Date.now()}.${ext}`;
-      await github.uploadBlob(path, isImage ? await resizeImage(file) : file, `Add ${config.noun} file`);
-      item[uploadField.name] = path;
-      if (!isImage) Object.assign(item, { ext, size: file.size });
+      const path = `${field.folder}/${Date.now()}.${ext}`;
+      await github.uploadBlob(path, isImage ? await resizeImage(file) : file, `Add ${config.noun} ${field.kind}`);
+      if (existing[field.name]) replacedPaths.push(existing[field.name]);
+      item[field.name] = path;
+      if (field.kind === 'file') Object.assign(item, { ext, size: file.size });
+      if (field.kind === 'video') Object.assign(item, { videoExt: ext, videoSize: file.size });
     }
 
     const updated = editingId !== null
@@ -241,8 +252,8 @@ function createEditor(config) {
     await github.writeJson(config.file, updated, sha, `${editingId === null ? 'Add' : 'Edit'} ${config.noun} ${item.id}`);
     items = updated;
 
-    // فایل جایگزین‌شده پاک شود (خطای احتمالی حذف مانع کار نشود)
-    if (file && oldPath) await github.deleteFile(oldPath, `Replace ${config.noun} file`).catch(() => {});
+    // فایل‌های جایگزین‌شده پاک شوند؛ خطای حذف مانع ذخیره‌ی موفق نمی‌شود.
+    for (const path of replacedPaths) await github.deleteFile(path, `Replace ${config.noun} file`).catch(() => {});
   }
 
   form.addEventListener('submit', async event => {
@@ -268,8 +279,10 @@ function createEditor(config) {
       const { data, sha } = await github.readJson(config.file);
       items = data.filter(entry => entry.id !== item.id);
       await github.writeJson(config.file, items, sha, `Delete ${config.noun} ${item.id}`);
-      const path = uploadField && item[uploadField.name];
-      if (path) await github.deleteFile(path, `Delete ${config.noun} file`).catch(() => {});   // خطای حذف فایل مانع کار نشود
+      for (const field of uploadFields) {
+        const path = item[field.name];
+        if (path) await github.deleteFile(path, `Delete ${config.noun} file`).catch(() => {});
+      }   // خطای حذف فایل مانع کار نشود
       if (editingId === item.id) resetForm();
       renderList();
       setStatus('حذف شد. تا یکی دو دقیقه دیگر از سایت هم برداشته می‌شود.');
