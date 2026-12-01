@@ -1,12 +1,13 @@
 // تعریف بخش‌های پنل. برای افزودن یک بخش جدید (مثلاً دبیران) فقط یک مورد به SECTIONS اضافه کن.
 //
-// kind: text | textarea | select | date | year | url | image | file
+// kind: text | textarea | select | date | year | url | image | file | video
 // addTo: 'start' = جدیدترین بالای فایل، 'end' = ته فایل (سایت خودش مرتب می‌کند)
 
 // ---------- محدودیت آپلود فایل ----------
 // فایل‌ها از خود دامنه‌ی سایت پخش می‌شوند؛ پس نوع‌های فعال (html، js، svg، exe) عمداً مجاز نیستند.
 const UPLOAD_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls', 'txt', 'zip'];
 const UPLOAD_MAX_MB = 10;
+const VIDEO_MAX_MB = 20;
 
 // ---------- ابزارهای عدد و تاریخ ----------
 const toAscii = text => String(text)
@@ -45,7 +46,8 @@ const SECTIONS = {
       { name: 'date', label: 'تاریخ (شمسی)', kind: 'date', required: true, digits: 'fa', today: true },
       { name: 'summary', label: 'خلاصه (روی کارت خبر نمایش داده می‌شود)', kind: 'text', required: true },
       { name: 'body', label: 'متن کامل (هر خط خالی یک پاراگراف جدید می‌سازد)', kind: 'textarea' },
-      { name: 'image', label: 'عکس (اختیاری)', kind: 'image', folder: 'images/news' }
+      { name: 'image', label: 'عکس خبر (اختیاری)', kind: 'image', folder: 'images/news' },
+      { name: 'video', label: `ویدیوی خبر (MP4 یا WebM، حداکثر ${VIDEO_MAX_MB} مگابایت)`, kind: 'video', folder: 'videos/news' }
     ]
   },
 
