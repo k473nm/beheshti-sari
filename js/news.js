@@ -36,8 +36,18 @@ function showArticle(item) {
     img.alt = item.title;
     article.append(img);
   }
+  if (item.video) {
+    const player = el('video', 'article-video');
+    player.controls = true; player.playsInline = true; player.preload = 'metadata';
+    player.setAttribute('aria-label', `ویدیوی خبر: ${item.title}`);
+    const source = document.createElement('source');
+    source.src = /^(https?:|\/)/i.test(item.video) ? item.video : `${SITE_ROOT}${item.video}`;
+    source.type = item.video.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
+    player.append(source, el('p', '', 'مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.'));
+    article.append(player);
+  }
   // هر خط خالی در متن، یک پاراگراف جدید می‌سازد
-  (item.body || item.summary).split('\n\n').forEach(p => article.append(el('p', '', p)));
+  (item.body || item.summary || '').split('\n\n').forEach(p => article.append(el('p', '', p)));
   view.append(back, article);
 }
 
