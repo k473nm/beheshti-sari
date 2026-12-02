@@ -159,3 +159,6 @@ if (!document.querySelector('link[rel~="icon"]')) {
   }, { passive: true });
   update();
 })();
+
+// دسته‌بندی خبرها؛ کلیدها در پنل مدیریت و صفحه اخبار مشترک‌اند
+const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموزشی', cultural: 'فرهنگی', sports: 'ورزشی', competition: 'مسابقات', other: 'سایر' };
