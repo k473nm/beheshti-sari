@@ -1,7 +1,7 @@
 const view = document.getElementById('news-view');
 const id = new URLSearchParams(location.search).get('id');
 let allNews = [];
-let activeMedia = 'all';
+let activeCategory = 'all';
 
 async function init() {
   try {
@@ -27,13 +27,14 @@ function showList(news) {
   const filters = el('div', 'filters');
   const grid = el('div', 'news-grid');
   const empty = el('p', 'muted empty-results', 'خبری با این عبارت پیدا نشد.');
-  const buttons = [['all','همه'],['image','دارای عکس'],['video','دارای ویدیو']];
+  const usedCategories = [...new Set(news.map(item => item.category || 'uncategorized'))];
+  const buttons = [['all','همه'], ...usedCategories.map(key => [key, key === 'uncategorized' ? 'دسته‌بندی‌نشده' : (NEWS_CATEGORIES[key] || key)])];
   function render() {
     const term = normalize(search.value);
     const shown = news.filter(item => {
       const text = normalize([item.title,item.summary,item.body,item.date].join(' '));
-      const mediaOk = activeMedia === 'all' || (activeMedia === 'image' ? !!item.image : !!item.video);
-      return mediaOk && (!term || text.includes(term));
+      const categoryOk = activeCategory === 'all' || (item.category || 'uncategorized') === activeCategory;
+      return categoryOk && (!term || text.includes(term));
     });
     grid.replaceChildren();
     shown.forEach(item => grid.append(newsCard(item)));
@@ -43,10 +44,10 @@ function showList(news) {
   const count = el('small','muted');
   search.addEventListener('input', render);
   for (const [key,label] of buttons) {
-    const button = el('button', key === activeMedia ? 'active' : '', label);
+    const button = el('button', key === activeCategory ? 'active' : '', label);
     button.type = 'button';
     button.addEventListener('click', () => {
-      activeMedia = key;
+      activeCategory = key;
       [...filters.children].forEach(b => b.classList.toggle('active', b.dataset.key === key));
       render();
     });
