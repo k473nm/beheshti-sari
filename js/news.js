@@ -1,13 +1,14 @@
 const view = document.getElementById('news-view');
-// آدرس news.html?id=2 → مقدار id برابر "2" می‌شود
 const id = new URLSearchParams(location.search).get('id');
+let allNews = [];
+let activeMedia = 'all';
 
 async function init() {
   try {
-    const news = await getData('news');
+    allNews = await getData('news');
     view.replaceChildren();
-    if (id === null) return showList(news);
-    const item = news.find(n => String(n.id) === id);
+    if (id === null) return showList(allNews);
+    const item = allNews.find(n => String(n.id) === id);
     if (item) showArticle(item); else showMissing();
   } catch (error) {
     console.error(error);
@@ -18,10 +19,49 @@ async function init() {
 function showList(news) {
   document.title = 'اخبار | دبیرستان شهید بهشتی ساری';
   view.append(el('h1', 'page-title', 'همه‌ی اخبار'));
+  const toolbar = el('div', 'content-toolbar');
+  const search = el('input', 'content-search');
+  search.type = 'search';
+  search.placeholder = 'جست‌وجو در عنوان و متن خبرها…';
+  search.setAttribute('aria-label', 'جست‌وجو در خبرها');
+  const filters = el('div', 'filters');
   const grid = el('div', 'news-grid');
-  if (news.length === 0) grid.append(el('p', 'muted', 'هنوز خبری ثبت نشده است.'));
-  news.forEach(item => grid.append(newsCard(item)));
-  view.append(grid);
+  const empty = el('p', 'muted empty-results', 'خبری با این عبارت پیدا نشد.');
+  const buttons = [['all','همه'],['image','دارای عکس'],['video','دارای ویدیو']];
+  function render() {
+    const term = normalize(search.value);
+    const shown = news.filter(item => {
+      const text = normalize([item.title,item.summary,item.body,item.date].join(' '));
+      const mediaOk = activeMedia === 'all' || (activeMedia === 'image' ? !!item.image : !!item.video);
+      return mediaOk && (!term || text.includes(term));
+    });
+    grid.replaceChildren();
+    shown.forEach(item => grid.append(newsCard(item)));
+    empty.hidden = shown.length > 0;
+    count.textContent = `${faDigits(shown.length)} خبر`;
+  }
+  const count = el('small','muted');
+  search.addEventListener('input', render);
+  for (const [key,label] of buttons) {
+    const button = el('button', key === activeMedia ? 'active' : '', label);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      activeMedia = key;
+      [...filters.children].forEach(b => b.classList.toggle('active', b.dataset.key === key));
+      render();
+    });
+    button.dataset.key = key;
+    filters.append(button);
+  }
+  toolbar.append(search, filters, count);
+  view.append(toolbar, grid, empty);
+  render();
+}
+
+function normalize(value) {
+  return String(value || '').toLocaleLowerCase('fa')
+    .replace(/[\u064A]/g,'ی').replace(/[\u0643]/g,'ک')
+    .replace(/[\u200c\s]+/g,' ').trim();
 }
 
 function showArticle(item) {
@@ -30,10 +70,11 @@ function showArticle(item) {
   back.href = 'news.html';
   const article = el('article', 'article');
   article.append(el('time', '', item.date), el('h1', '', item.title));
-    if (item.image) {
+  if (item.image) {
     const img = el('img', 'article-img');
     img.src = /^(https?:|data:|\/)/i.test(item.image) ? item.image : `${SITE_ROOT}${item.image}`;
     img.alt = item.title;
+    img.loading = 'lazy';
     article.append(img);
   }
   if (item.video) {
@@ -46,8 +87,24 @@ function showArticle(item) {
     player.append(source, el('p', '', 'مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.'));
     article.append(player);
   }
-  // هر خط خالی در متن، یک پاراگراف جدید می‌سازد
   (item.body || item.summary || '').split('\n\n').forEach(p => article.append(el('p', '', p)));
+  const share = el('button','share-button','اشتراک‌گذاری خبر');
+  share.type = 'button';
+  share.addEventListener('click', async () => {
+    const shareData = { title: item.title, text: item.summary || item.title, url: location.href };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(location.href);
+        share.textContent = 'لینک خبر کپی شد';
+      } else {
+        window.prompt('لینک خبر را کپی کن:', location.href);
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') console.error(error);
+    }
+  });
+  article.append(share);
   view.append(back, article);
 }
 
