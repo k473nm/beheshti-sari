@@ -576,3 +576,56 @@ main { min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   .nav-links { transition: none; }
 }
+
+
+/* ---------- فاز دوم: جست‌وجو، فیلتر و گالری ---------- */
+.content-toolbar { display:grid; gap:12px; margin:0 0 22px; }
+.content-search {
+  width:100%; min-height:48px; padding:10px 16px;
+  color:var(--text); background:var(--surface);
+  border:1px solid var(--border); border-radius:14px;
+  font:inherit; outline:none;
+}
+.content-search::placeholder { color:var(--muted); }
+.content-search:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(34,211,238,.1); }
+.content-toolbar .filters { margin:0; }
+.content-toolbar > .muted, .calendar-count { font-size:.86rem; }
+.empty-results { padding:18px 4px; }
+.empty-results[hidden] { display:none !important; }
+.calendar-filters { margin-bottom:12px; }
+.calendar-count { display:block; margin:0 0 14px; }
+.share-button {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; margin-top:18px; padding:9px 20px;
+  border:1px solid var(--border); border-radius:999px;
+  color:var(--accent); background:var(--surface); font:inherit; font-weight:700;
+  cursor:pointer; transition:background .2s,border-color .2s;
+}
+.share-button:hover { background:rgba(34,211,238,.09); border-color:var(--accent); }
+.gallery figure { cursor:zoom-in; }
+.gallery figure:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.gallery-lightbox[hidden] { display:none !important; }
+.gallery-lightbox {
+  position:fixed; inset:0; z-index:100;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; padding:64px 20px 24px;
+  background:rgba(1,6,14,.94); backdrop-filter:blur(12px);
+}
+.lightbox-image {
+  width:auto; height:auto; max-width:min(100%,1100px);
+  max-height:calc(100dvh - 150px); object-fit:contain;
+  border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.lightbox-caption { color:var(--text); text-align:center; }
+.lightbox-close {
+  position:absolute; top:18px; inset-inline-end:20px;
+  width:46px; height:46px; border:1px solid var(--border);
+  border-radius:50%; color:var(--text); background:var(--surface);
+  font-size:1.8rem; cursor:pointer;
+}
+body.lightbox-open { overflow:hidden; }
+@media (max-width:720px) {
+  .content-search { min-height:46px; }
+  .gallery-lightbox { padding-inline:12px; }
+  .lightbox-image { max-height:calc(100dvh - 130px); }
+}
