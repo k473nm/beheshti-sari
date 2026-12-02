@@ -44,6 +44,7 @@ const SECTIONS = {
     fields: [
       { name: 'title', label: 'عنوان', kind: 'text', required: true },
       { name: 'date', label: 'تاریخ (شمسی)', kind: 'date', required: true, digits: 'fa', today: true },
+      { name: 'category', label: 'دسته‌بندی خبر', kind: 'select', required: true, options: NEWS_CATEGORIES },
       { name: 'summary', label: 'خلاصه (روی کارت خبر نمایش داده می‌شود)', kind: 'text', required: true },
       { name: 'body', label: 'متن کامل (هر خط خالی یک پاراگراف جدید می‌سازد)', kind: 'textarea' },
       { name: 'image', label: 'عکس خبر (اختیاری)', kind: 'image', folder: 'images/news' },
