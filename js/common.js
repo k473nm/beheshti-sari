@@ -9,11 +9,37 @@ const menuButton = document.querySelector('.menu-toggle');
 const nav = document.getElementById('nav');
 
 if (menuButton && nav) {
+  const closeMenu = (restoreFocus = false) => {
+    nav.classList.remove('show');
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-label', 'باز کردن منو');
+    menuButton.textContent = '☰';
+    if (restoreFocus) menuButton.focus();
+  };
+
   menuButton.addEventListener('click', () => {
-    const open = nav.classList.toggle('show');
-    menuButton.setAttribute('aria-expanded', open);
+    const open = !nav.classList.contains('show');
+    nav.classList.toggle('show', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
+    menuButton.textContent = open ? '×' : '☰';
   });
-  nav.addEventListener('click', () => nav.classList.remove('show'));
+
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  document.addEventListener('pointerdown', event => {
+    if (!nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('show')) closeMenu(true);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 720) closeMenu();
+  });
 }
 
 // ---------- خواندن داده از فایل JSON ----------
