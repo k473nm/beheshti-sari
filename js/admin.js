@@ -61,9 +61,9 @@ function resizeImage(file, maxWidth = 1200, quality = 0.85) {
 // نوع و حجم فایل را قبل از آپلود بررسی می‌کند
 function checkUpload(file, field) {
   const ext = fileExtension(file.name);
-  const allowed = field.kind === 'video' ? ['mp4', 'webm'] : UPLOAD_EXTENSIONS;
+  const allowed = field.kind === 'video' ? ['mp4', 'webm'] : field.kind === 'image' ? ['jpg', 'jpeg', 'png', 'webp', 'gif'] : UPLOAD_EXTENSIONS;
   const maxMb = field.kind === 'video' ? VIDEO_MAX_MB : UPLOAD_MAX_MB;
-  if (!allowed.includes(ext)) throw new FormError(field.kind === 'video' ? 'فقط ویدیوهای MP4 و WebM قابل بارگذاری هستند.' : `نوع فایل «${ext || 'نامشخص'}» مجاز نیست. فقط: ${UPLOAD_EXTENSIONS.join('، ')}`);
+  if (!allowed.includes(ext)) throw new FormError(field.kind === 'video' ? 'فقط ویدیوهای MP4 و WebM قابل بارگذاری هستند.' : field.kind === 'image' ? 'فرمت تصویر باید JPG، PNG، WebP یا GIF باشد.' : `نوع فایل «${ext || 'نامشخص'}» مجاز نیست. فقط: ${UPLOAD_EXTENSIONS.join('، ')}`);
   if (file.size > maxMb * 1024 * 1024) throw new FormError(`حجم فایل (${formatSize(file.size)}) بیشتر از ${faDigits(maxMb)} مگابایت است.`);
 }
 
@@ -211,7 +211,7 @@ function createEditor(config) {
     for (const field of uploadFields) {
       const file = controls[field.name].files[0];
       if (!file && field.required && editingId === null) throw new FormError(`لطفاً ${field.kind === 'video' ? 'یک ویدیو' : field.kind === 'file' ? 'یک فایل' : 'یک عکس'} انتخاب کن.`);
-      if (file && field.kind !== 'image') checkUpload(file, field);
+      if (file) checkUpload(file, field);
     }
     const problem = config.validate?.(values);
     if (problem) throw new FormError(problem);
