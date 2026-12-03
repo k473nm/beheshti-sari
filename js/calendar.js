@@ -1,41 +1,141 @@
-const view=document.getElementById('calendar-view');
-const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-const TYPES={exam:'امتحان',holiday:'تعطیلی',event:'رویداد'};
-let activeType='all';
-let allEvents=[];
-async function init(){
- try{
-  allEvents=await getData('events');view.replaceChildren();
-  if(!allEvents.length){view.append(el('p','muted','هنوز رویدادی ثبت نشده است.'));return;}
-  const filters=el('div','filters calendar-filters');
-  const list=el('div','calendar-list');
-  const count=el('small','muted calendar-count');
-  for(const [key,label] of [['all','همه'],...Object.entries(TYPES)]){
-   const b=el('button',key===activeType?'active':'',label);b.type='button';b.dataset.key=key;
-   b.addEventListener('click',()=>{activeType=key;[...filters.children].forEach(x=>x.classList.toggle('active',x.dataset.key===key));render(list,count);});
-   filters.append(b);
+const view = document.getElementById('calendar-view');
+const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const WEEKDAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const TYPES = { exam: 'امتحان', holiday: 'تعطیلی', event: 'رویداد' };
+let allEvents = [];
+let activeType = 'all';
+let selectedYear = 1405;
+let selectedMonth = 1;
+let selectedDate = '';
+
+function jalaliParts(date) {
+  const parts = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
+    year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(date);
+  const value = type => Number(parts.find(part => part.type === type)?.value);
+  return { year: value('year'), month: value('month'), day: value('day') };
+}
+
+function dateKey(year, month, day) {
+  return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+}
+
+function getJalaliMonthDays(year, month) {
+  const start = new Date(Date.UTC(year + 621, 0, 1));
+  const end = new Date(Date.UTC(year + 623, 0, 1));
+  const days = [];
+  for (let time = start.getTime(); time < end.getTime(); time += 86400000) {
+    const date = new Date(time);
+    const parts = jalaliParts(date);
+    if (parts.year === year && parts.month === month) {
+      days.push({ ...parts, date, weekday: (date.getUTCDay() + 1) % 7 });
+    }
   }
-  view.append(filters,count,list);render(list,count);
- }catch(error){console.error(error);view.replaceChildren(el('p','muted','بارگذاری تقویم ممکن نشد.'));}
+  return days;
 }
-function render(list,count){
- list.replaceChildren();
- const sorted=[...allEvents].filter(e=>activeType==='all'||e.type===activeType).sort((a,b)=>a.date.localeCompare(b.date));
- count.textContent=`${faDigits(sorted.length)} رویداد`;
- let lastMonth='';
- for(const ev of sorted){
-  const [year,month]=ev.date.split('/');const key=`${year}/${month}`;
-  if(key!==lastMonth){list.append(el('h2','month-title',`${MONTHS[Number(month)-1]} ${faDigits(year)}`));const group=el('div','events');list.append(group);lastMonth=key;}
-  list.lastElementChild.append(eventRow(ev));
- }
- if(!sorted.length)list.append(el('p','muted','رویدادی در این دسته وجود ندارد.'));
+
+async function init() {
+  try {
+    allEvents = await getData('events');
+    const today = jalaliParts(new Date());
+    selectedYear = today.year;
+    selectedMonth = today.month;
+    selectedDate = dateKey(today.year, today.month, today.day);
+    renderCalendar();
+  } catch (error) {
+    console.error(error);
+    view.replaceChildren(el('p', 'muted', 'بارگذاری تقویم ممکن نشد.'));
+  }
 }
-function eventRow(ev){
- const row=el('div',`event ${ev.type||'event'}`);
- const day=el('div','event-day',faDigits(Number(ev.date.split('/')[2])));
- const body=el('div');const meta=[TYPES[ev.type]||TYPES.event];
- if(ev.endDate)meta.push(`تا ${faDigits(ev.endDate)}`);
- body.append(el('b','',ev.title),el('br'),el('small','',meta.join(' · ')));
- row.append(day,body);return row;
+
+function changeMonth(delta) {
+  selectedMonth += delta;
+  if (selectedMonth < 1) { selectedMonth = 12; selectedYear--; }
+  if (selectedMonth > 12) { selectedMonth = 1; selectedYear++; }
+  selectedDate = '';
+  renderCalendar();
 }
+
+function renderCalendar() {
+  view.replaceChildren();
+  const toolbar = el('div', 'calendar-toolbar');
+  const previous = el('button', 'secondary', 'ماه قبل');
+  const next = el('button', 'secondary', 'ماه بعد');
+  const todayButton = el('button', 'calendar-today', 'امروز');
+  previous.type = next.type = todayButton.type = 'button';
+  previous.addEventListener('click', () => changeMonth(-1));
+  next.addEventListener('click', () => changeMonth(1));
+  todayButton.addEventListener('click', () => {
+    const today = jalaliParts(new Date());
+    selectedYear = today.year; selectedMonth = today.month;
+    selectedDate = dateKey(today.year, today.month, today.day);
+    renderCalendar();
+  });
+  const title = el('strong', 'calendar-month-label', `${MONTHS[selectedMonth - 1]} ${faDigits(selectedYear)}`);
+  toolbar.append(previous, title, next, todayButton);
+
+  const filters = el('div', 'filters calendar-filters');
+  for (const [key, label] of [['all', 'همه'], ...Object.entries(TYPES)]) {
+    const button = el('button', activeType === key ? 'active' : '', label);
+    button.type = 'button';
+    button.addEventListener('click', () => { activeType = key; renderCalendar(); });
+    filters.append(button);
+  }
+
+  const monthEvents = allEvents.filter(event => {
+    const [year, month] = event.date.split('/').map(Number);
+    return year === selectedYear && month === selectedMonth && (activeType === 'all' || event.type === activeType);
+  });
+  const byDate = new Map();
+  for (const event of monthEvents) {
+    const key = event.date.replace(/-/g, '/');
+    if (!byDate.has(key)) byDate.set(key, []);
+    byDate.get(key).push(event);
+  }
+
+  const days = getJalaliMonthDays(selectedYear, selectedMonth);
+  const grid = el('div', 'calendar-grid');
+  WEEKDAYS.forEach(day => grid.append(el('div', 'calendar-weekday', day)));
+  const offset = days[0]?.weekday || 0;
+  for (let i = 0; i < offset; i++) grid.append(el('div', 'calendar-empty'));
+  for (const day of days) {
+    const key = dateKey(day.year, day.month, day.day);
+    const cell = el('button', 'calendar-day');
+    cell.type = 'button';
+    if (key === selectedDate) cell.classList.add('selected');
+    if (key === dateKey(...Object.values(jalaliParts(new Date())))) cell.classList.add('today');
+    const events = byDate.get(key) || [];
+    if (events.length) cell.classList.add('has-events');
+    cell.append(el('span', 'calendar-day-number', faDigits(day.day)));
+    if (events.length) cell.append(el('span', 'calendar-day-count', faDigits(events.length) + ' رویداد'));
+    cell.setAttribute('aria-label', `${faDigits(key)}، ${events.length} رویداد`);
+    cell.addEventListener('click', () => { selectedDate = key; renderCalendar(); });
+    grid.append(cell);
+  }
+
+  const details = el('section', 'calendar-details');
+  const chosenEvents = selectedDate ? (byDate.get(selectedDate) || []) : monthEvents;
+  details.append(el('h2', '', selectedDate ? `رویدادهای ${faDigits(selectedDate)}` : 'رویدادهای این ماه'));
+  if (!chosenEvents.length) {
+    details.append(el('p', 'muted', 'برای این تاریخ رویدادی ثبت نشده است.'));
+  } else {
+    const list = el('div', 'events');
+    chosenEvents.forEach(event => list.append(eventRow(event)));
+    details.append(list);
+  }
+  const count = el('small', 'muted calendar-count', `${faDigits(monthEvents.length)} رویداد در این ماه`);
+  view.append(toolbar, filters, grid, count, details);
+}
+
+function eventRow(event) {
+  const row = el('div', `event ${event.type || 'event'}`);
+  const day = el('div', 'event-day', faDigits(Number(event.date.split('/')[2])));
+  const body = el('div');
+  const meta = [TYPES[event.type] || TYPES.event];
+  if (event.endDate) meta.push(`تا ${faDigits(event.endDate)}`);
+  body.append(el('b', '', event.title), el('br'), el('small', '', meta.join(' · ')));
+  row.append(day, body);
+  return row;
+}
+
 init();
