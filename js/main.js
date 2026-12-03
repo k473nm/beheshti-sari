@@ -77,51 +77,27 @@ async function renderChannels() {
 renderChannels();
 
 
-// ---------- گالری تصاویر: نمایش بزرگ‌نمایی‌شده ----------
-(function initGalleryLightbox(){
-  const gallery=document.querySelector('.gallery');
-  if(!gallery)return;
-  const figures=[...gallery.querySelectorAll('figure')];
-  if(!figures.length)return;
-  const overlay=el('div','gallery-lightbox');
-  overlay.hidden=true;
-  overlay.setAttribute('role','dialog');
-  overlay.setAttribute('aria-modal','true');
-  overlay.setAttribute('aria-label','نمایش تصویر گالری');
-  const close=el('button','lightbox-close','×');
-  close.type='button';close.setAttribute('aria-label','بستن تصویر');
-  const image=el('img','lightbox-image');
-  const caption=el('p','lightbox-caption');
-  overlay.append(close,image,caption);
-  document.body.append(overlay);
-  let previousFocus=null;
-  function hide(){
-    overlay.hidden=true;image.removeAttribute('src');
-    document.body.classList.remove('lightbox-open');
-    previousFocus?.focus();
-  }
-  function show(figure){
-    const source=figure.querySelector('img');
-    if(!source)return;
-    previousFocus=document.activeElement;
-    image.src=source.currentSrc||source.src;
-    image.alt=source.alt||'تصویر گالری مدرسه';
-    caption.textContent=figure.querySelector('figcaption')?.textContent||source.alt||'';
-    overlay.hidden=false;document.body.classList.add('lightbox-open');close.focus();
-  }
-  figures.forEach(figure=>{
-    const source=figure.querySelector('img');
-    if(!source)return;
-    figure.tabIndex=0;figure.setAttribute('role','button');
-    figure.setAttribute('aria-label',`نمایش بزرگ تصویر: ${figure.querySelector('figcaption')?.textContent||source.alt}`);
-    figure.addEventListener('click',()=>show(figure));
-    figure.addEventListener('keydown',event=>{
-      if(event.key==='Enter'||event.key===' '){event.preventDefault();show(figure);}
+
+async function renderGalleryHome() {
+  const box = document.getElementById('gallery-list');
+  if (!box) return;
+  try {
+    const images = await getData('gallery');
+    box.replaceChildren();
+    if (!images.length) {
+      box.append(el('p', 'muted', 'هنوز تصویری در آرشیو ثبت نشده است.'));
+      return;
+    }
+    images.slice(0, 3).forEach(item => {
+      const figure = el('figure', 'gallery-item');
+      const image = cardImage(item.image, item.title || 'تصویر مدرسه');
+      image.className = 'gallery-image';
+      figure.append(image, el('figcaption', '', item.title || 'تصویر مدرسه'));
+      box.append(figure);
     });
-  });
-  close.addEventListener('click',hide);
-  overlay.addEventListener('click',event=>{if(event.target===overlay)hide();});
-  document.addEventListener('keydown',event=>{
-    if(!overlay.hidden&&event.key==='Escape')hide();
-  });
-})();
+  } catch (error) {
+    console.error(error);
+    box.replaceChildren(el('p', 'muted', 'بارگذاری تصاویر ممکن نشد.'));
+  }
+}
+renderGalleryHome();
