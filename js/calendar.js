@@ -115,8 +115,19 @@ function renderCalendar() {
     const events = byDate.get(key) || [];
     if (events.length) cell.classList.add('has-events');
     cell.append(el('span', 'calendar-day-number', faDigits(day.day)));
-    if (events.length) cell.append(el('span', 'calendar-day-count', faDigits(events.length) + ' رویداد'));
-    cell.setAttribute('aria-label', `${faDigits(key)}، ${events.length} رویداد`);
+    if (events.length) {
+      const markers = el('span', 'calendar-event-markers');
+      const types = [...new Set(events.map(event => event.type || 'event'))];
+      types.forEach(type => {
+        const dot = el('span', `calendar-event-dot ${['exam','holiday','event'].includes(type) ? type : 'event'}`);
+        dot.setAttribute('aria-hidden', 'true');
+        markers.append(dot);
+      });
+      cell.append(markers);
+      cell.append(el('span', 'calendar-day-count', faDigits(events.length) + ' مناسبت'));
+      cell.title = events.map(event => event.title).join('، ');
+    }
+    cell.setAttribute('aria-label', `${faDigits(key)}، ${events.length} مناسبت`);
     cell.addEventListener('click', () => { selectedDate = key; renderCalendar(); });
     grid.append(cell);
   }
