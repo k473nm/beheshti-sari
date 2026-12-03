@@ -87,13 +87,16 @@ function renderCalendar() {
     return year === selectedYear && month === selectedMonth && (activeType === 'all' || event.type === activeType);
   });
   const byDate = new Map();
-  for (const event of monthEvents) {
-    const key = event.date.replace(/-/g, '/');
-    if (!byDate.has(key)) byDate.set(key, []);
-    byDate.get(key).push(event);
-  }
-
   const days = getJalaliMonthDays(selectedYear, selectedMonth);
+  for (const day of days) {
+    const key = dateKey(day.year, day.month, day.day);
+    const matches = monthEvents.filter(event => {
+      const start = event.date.replace(/-/g, '/');
+      const end = (event.endDate || event.date).replace(/-/g, '/');
+      return start <= key && end >= key;
+    });
+    if (matches.length) byDate.set(key, matches);
+  }
   const today = jalaliParts(new Date());
   const todayKey = dateKey(today.year, today.month, today.day);
   const grid = el('div', 'calendar-grid');
