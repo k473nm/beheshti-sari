@@ -8,11 +8,12 @@ search.type='search';search.placeholder='جست‌وجو در فایل‌ها…
 const filtersBox=el('div','filters');
 const listBox=el('div','news-grid');
 const empty=el('p','muted empty-results','فایلی با این عبارت پیدا نشد.');
+const count=el('small','muted calendar-count');
 async function init(){
  try{
   files=await getData('downloads');
   if(!files.length){view.replaceChildren(el('p','muted','هنوز فایلی قرار داده نشده است.'));return;}
-  view.replaceChildren(toolbar,listBox,empty);toolbar.append(search,filtersBox);
+  view.replaceChildren(toolbar,count,listBox,empty);toolbar.append(search,filtersBox);
   renderFilters();renderList();search.addEventListener('input',()=>{query=normalize(search.value);renderList();});
  }catch(error){console.error(error);view.replaceChildren(el('p','muted','بارگذاری فایل‌ها ممکن نشد.'));}
 }
@@ -38,6 +39,6 @@ function downloadCard(item){
 function renderList(){
  listBox.replaceChildren();
  const shown=[...files].filter(file=>(current==='all'||file.category===current)&&normalize([file.title,file.description,file.ext,file.category].join(' ')).includes(query)).sort((a,b)=>b.id-a.id);
- shown.forEach(file=>listBox.append(downloadCard(file)));empty.hidden=shown.length>0;
+ shown.forEach(file=>listBox.append(downloadCard(file)));count.textContent=`${faDigits(shown.length)} فایل پیدا شد`;empty.hidden=shown.length>0;
 }
 init();
