@@ -10,7 +10,7 @@ let selectedDate = '';
 
 function jalaliParts(date) {
   const parts = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
-    year: 'numeric', month: '2-digit', day: '2-digit'
+    year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC'
   }).formatToParts(date);
   const value = type => Number(parts.find(part => part.type === type)?.value);
   return { year: value('year'), month: value('month'), day: value('day') };
@@ -94,6 +94,8 @@ function renderCalendar() {
   }
 
   const days = getJalaliMonthDays(selectedYear, selectedMonth);
+  const today = jalaliParts(new Date());
+  const todayKey = dateKey(today.year, today.month, today.day);
   const grid = el('div', 'calendar-grid');
   WEEKDAYS.forEach(day => grid.append(el('div', 'calendar-weekday', day)));
   const offset = days[0]?.weekday || 0;
@@ -103,7 +105,7 @@ function renderCalendar() {
     const cell = el('button', 'calendar-day');
     cell.type = 'button';
     if (key === selectedDate) cell.classList.add('selected');
-    if (key === dateKey(...Object.values(jalaliParts(new Date())))) cell.classList.add('today');
+    if (key === todayKey) cell.classList.add('today');
     const events = byDate.get(key) || [];
     if (events.length) cell.classList.add('has-events');
     cell.append(el('span', 'calendar-day-number', faDigits(day.day)));
