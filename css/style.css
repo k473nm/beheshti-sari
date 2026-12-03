@@ -670,3 +670,39 @@ body.lightbox-open { overflow:hidden; }
   .calendar-day,.calendar-empty { min-height:54px; }
   .calendar-day-count { display:none; }
 }
+
+
+/* Calendar date markers */
+.calendar-day.has-events {
+  position:relative;
+  border-color:rgba(34,211,238,.38);
+  background:rgba(34,211,238,.045);
+  box-shadow:none;
+}
+.calendar-day.has-events:hover,
+.calendar-day.has-events.selected {
+  border-color:var(--accent);
+  background:rgba(34,211,238,.11);
+}
+.calendar-event-markers {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:7px;
+}
+.calendar-event-dot {
+  display:inline-block;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--accent);
+}
+.calendar-event-dot.exam { background:#f59e0b; }
+.calendar-event-dot.holiday { background:#fb7185; }
+.calendar-event-dot.event { background:#22d3ee; }
+.calendar-day-count { line-height:1.2; }
+@media(max-width:420px) {
+  .calendar-event-markers { min-height:8px; gap:3px; }
+  .calendar-event-dot { width:6px; height:6px; }
+}
