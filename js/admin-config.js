@@ -99,6 +99,19 @@ const SECTIONS = {
     ]
   },
 
+  gallery: {
+    label: 'آرشیو تصاویر',
+    noun: 'تصویر',
+    file: 'data/gallery.json',
+    addTo: 'start',
+    describe: item => `${item.title} — ${item.image}`,
+    fields: [
+      { name: 'title', label: 'عنوان یا توضیح تصویر', kind: 'text', required: true },
+      { name: 'date', label: 'تاریخ ثبت (اختیاری)', kind: 'date', digits: 'fa' },
+      { name: 'image', label: 'انتخاب تصویر (حداکثر ۱۰ مگابایت)', kind: 'image', required: true, folder: 'images/gallery' }
+    ]
+  },
+
   channels: {
     label: 'کانال‌ها',
     noun: 'کانال',
