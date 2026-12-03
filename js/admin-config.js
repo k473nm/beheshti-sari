@@ -104,7 +104,7 @@ const SECTIONS = {
     noun: 'تصویر',
     file: 'data/gallery.json',
     addTo: 'start',
-    describe: item => `${item.title} — ${item.image}`,
+    describe: item => `${item.title}${item.date ? ` — ${item.date}` : ''}`,
     fields: [
       { name: 'title', label: 'عنوان یا توضیح تصویر', kind: 'text', required: true },
       { name: 'date', label: 'تاریخ ثبت (اختیاری)', kind: 'date', digits: 'fa' },
