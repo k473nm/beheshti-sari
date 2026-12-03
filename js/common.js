@@ -162,3 +162,84 @@ if (!document.querySelector('link[rel~="icon"]')) {
 
 // دسته‌بندی خبرها؛ کلیدها در پنل مدیریت و صفحه اخبار مشترک‌اند
 const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموزشی', cultural: 'فرهنگی', sports: 'ورزشی', competition: 'مسابقات', other: 'سایر' };
+
+
+// ---------- بزرگ‌نمایی سراسری تصاویر سایت ----------
+(function initGlobalImageZoom() {
+  const overlay = el('div', 'gallery-lightbox');
+  overlay.hidden = true;
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'نمایش بزرگ تصویر');
+  const close = el('button', 'lightbox-close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'بستن تصویر');
+  const image = el('img', 'lightbox-image');
+  const caption = el('p', 'lightbox-caption');
+  overlay.append(close, image, caption);
+  document.body.append(overlay);
+  let previousFocus = null;
+
+  function shouldZoom(img) {
+    return img && !img.closest('.gallery-lightbox, .admin, .video-preview, video') &&
+      !img.classList.contains('lightbox-image') && !img.classList.contains('no-zoom');
+  }
+
+  function prepare(root) {
+    const images = root.matches?.('img') ? [root] : [...(root.querySelectorAll?.('img') || [])];
+    images.forEach(img => {
+      if (!shouldZoom(img)) return;
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', img.alt ? `نمایش بزرگ تصویر: ${img.alt}` : 'نمایش بزرگ تصویر');
+      img.classList.add('zoomable-image');
+    });
+  }
+
+  function show(img) {
+    if (!shouldZoom(img)) return;
+    previousFocus = document.activeElement;
+    image.src = img.currentSrc || img.src;
+    image.alt = img.alt || 'تصویر دبیرستان شهید بهشتی ساری';
+    caption.textContent = img.closest('figure')?.querySelector('figcaption')?.textContent || img.alt || '';
+    overlay.hidden = false;
+    document.body.classList.add('lightbox-open');
+    close.focus();
+  }
+
+  function hide() {
+    overlay.hidden = true;
+    image.removeAttribute('src');
+    document.body.classList.remove('lightbox-open');
+    previousFocus?.focus?.();
+  }
+
+  prepare(document);
+  new MutationObserver(records => records.forEach(record => {
+    record.addedNodes.forEach(node => { if (node.nodeType === 1) prepare(node); });
+  })).observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('click', event => {
+    const img = event.target.closest?.('img');
+    if (!shouldZoom(img)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    show(img);
+  }, true);
+
+  document.addEventListener('keydown', event => {
+    const img = event.target.closest?.('img.zoomable-image');
+    if (img && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      show(img);
+      return;
+    }
+    if (!overlay.hidden && event.key === 'Escape') hide();
+    if (!overlay.hidden && event.key === 'Tab') {
+      event.preventDefault();
+      close.focus();
+    }
+  });
+  close.addEventListener('click', hide);
+  overlay.addEventListener('click', event => { if (event.target === overlay) hide(); });
+})();
