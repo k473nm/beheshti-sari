@@ -82,12 +82,15 @@ function renderCalendar() {
     filters.append(button);
   }
 
+  const days = getJalaliMonthDays(selectedYear, selectedMonth);
+  const monthStart = dateKey(selectedYear, selectedMonth, 1);
+  const monthEnd = dateKey(selectedYear, selectedMonth, days.length);
   const monthEvents = allEvents.filter(event => {
-    const [year, month] = event.date.split('/').map(Number);
-    return year === selectedYear && month === selectedMonth && (activeType === 'all' || event.type === activeType);
+    const start = event.date.replace(/-/g, '/');
+    const end = (event.endDate || event.date).replace(/-/g, '/');
+    return start <= monthEnd && end >= monthStart && (activeType === 'all' || event.type === activeType);
   });
   const byDate = new Map();
-  const days = getJalaliMonthDays(selectedYear, selectedMonth);
   for (const day of days) {
     const key = dateKey(day.year, day.month, day.day);
     const matches = monthEvents.filter(event => {
