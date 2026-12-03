@@ -9,7 +9,6 @@ const filtersBox=el('div','filters');
 const listBox=el('div','news-grid');
 const empty=el('p','muted empty-results','فایلی با این عبارت پیدا نشد.');
 const count=el('small','muted calendar-count');
-const count=el('small','muted calendar-count');
 async function init(){
  try{
   files=await getData('downloads');
