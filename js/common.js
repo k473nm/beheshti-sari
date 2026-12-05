@@ -38,6 +38,10 @@
   button.type = 'button';
   button.className = 'theme-toggle';
   button.innerHTML = iconMarkup(currentTheme);
+  const initialLabel = currentTheme === 'dark' ? 'فعال‌کردن حالت روز' : 'فعال‌کردن حالت شب';
+  button.setAttribute('aria-label', initialLabel);
+  button.setAttribute('title', initialLabel);
+  button.setAttribute('aria-pressed', String(currentTheme === 'light'));
   button.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
   const navbar = document.querySelector('.navbar');
   if (navbar) navbar.append(button);
