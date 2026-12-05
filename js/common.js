@@ -1,5 +1,55 @@
 // کدهای مشترک همه‌ی صفحه‌ها
 
+// ---------- تم سراسری روز و شب ----------
+(function initTheme() {
+  const root = document.documentElement;
+  const storageKey = 'beheshti-theme';
+  let currentTheme = root.dataset.theme === 'light' ? 'light' : 'dark';
+
+  function iconMarkup(theme) {
+    return theme === 'dark'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"/></svg>';
+  }
+
+  function applyTheme(theme, persist = true) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    root.dataset.theme = currentTheme;
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.innerHTML = iconMarkup(currentTheme);
+      const label = currentTheme === 'dark' ? 'فعال‌کردن حالت روز' : 'فعال‌کردن حالت شب';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+      button.setAttribute('aria-pressed', String(currentTheme === 'light'));
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', currentTheme === 'light' ? '#f4f7fb' : '#050d19');
+    if (persist) {
+      try { localStorage.setItem(storageKey, currentTheme); } catch (_) {}
+    }
+  }
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === 'light' || saved === 'dark') currentTheme = saved;
+  } catch (_) {}
+  applyTheme(currentTheme, false);
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'theme-toggle';
+  button.innerHTML = iconMarkup(currentTheme);
+  button.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
+  const navbar = document.querySelector('.navbar');
+  if (navbar) navbar.append(button);
+  else {
+    const admin = document.querySelector('.admin');
+    if (admin) admin.prepend(button);
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey && (event.newValue === 'light' || event.newValue === 'dark')) applyTheme(event.newValue, false);
+  });
+})();
+
 const SITE_ROOT = location.pathname.includes('/pages/') ? '../' : './';
 const PAGE_PREFIX = location.pathname.includes('/pages/') ? '' : 'pages/';
 
