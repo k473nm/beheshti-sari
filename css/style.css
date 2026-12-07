@@ -10,13 +10,13 @@
 }
 /* ---------- ۱. رنگ‌ها و اندازه‌ها (فقط اینجا عوضشان کن) ---------- */
 :root {
-  --bg: #050d19;
+  --bg: #050b18;
   --surface: rgba(255,255,255,.04);
-  --border: rgba(120,180,255,.18);
+  --border: rgba(95,190,255,.2);
   --text: #e8f1ff;
   --muted: #8ea3c0;
-  --accent: #22d3ee;
-  --accent-2: #2563eb;
+  --accent: #35e5ff;
+  --accent-2: #4778ff;
   --radius: 18px;
   --hero-image: url(../images/hero-aerial.png);
 }
@@ -206,42 +206,6 @@ a { color: inherit; text-decoration: none; }
 .news-img { margin-bottom: 8px; }
 .article-img { margin-bottom: 20px; }
 
-
-/* ---------- انیمیشن ورود هنگام اسکرول ---------- */
-@keyframes reveal-right { from { opacity: 0; transform: translateX(48px); } }
-@keyframes reveal-left  { from { opacity: 0; transform: translateX(-48px); } }
-@keyframes reveal-up    { from { opacity: 0; transform: translateY(32px); } }
-
-[data-reveal]:not(.in) { opacity: 0; }
-[data-reveal].in {
-  animation-duration: .7s;
-  animation-timing-function: cubic-bezier(.2, .7, .2, 1);
-  animation-fill-mode: backwards;   // بعد از پایان انیمیشن، استایل عادی (مثل hover) برمی‌گردد
-  animation-delay: var(--delay, 0ms);
-}
-[data-reveal="right"].in { animation-name: reveal-right; }
-[data-reveal="left"].in  { animation-name: reveal-left; }
-[data-reveal="up"].in    { animation-name: reveal-up; }
-
-/* عناصری که از لبه‌ی صفحه می‌آیند، نوار اسکرول افقی نسازند */
-main, .footer { overflow-x: hidden; overflow-x: clip; }
-
-/* ورود بخش اصلی هنگام باز شدن صفحه */
-.kicker { display: inline-block; }
-.hero-content > * { animation: reveal-right .8s cubic-bezier(.2, .7, .2, 1) backwards; }
-.hero-content > :nth-child(2) { animation-delay: .12s; }
-.hero-content > :nth-child(3) { animation-delay: .24s; }
-.hero-content > :nth-child(4) { animation-delay: .36s; }
-
-/* آیکون‌ها و دکمه‌ها */
-.card .icon { display: inline-block; transition: transform .3s; }
-.card:hover .icon { transform: scale(1.18) rotate(-6deg); }
-.btn { transition: transform .2s, box-shadow .2s; }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34, 211, 238, .25); }
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-content > * { animation: none; }
-}
 
 /* ---------- سال تأسیس ---------- */
 .since { max-width: 1100px; margin: 0 auto; padding: 64px 24px 0; text-align: center; }
@@ -472,7 +436,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .quick { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  html { scroll-behavior: auto !important; }
+  .nf-icon, .hero-content > * { animation: none !important; }
+  [data-reveal]:not(.in) { opacity: 1 !important; }
+  .card, .btn, .event, .theme-toggle, .search-trigger, .site-search-result,
+  .gallery img, .to-top { transition: none !important; }
+  .card:hover, .card:hover .icon, .btn:hover, .event:hover,
+  .gallery figure:hover img { transform: none !important; }
 }
 
 
@@ -727,14 +697,14 @@ body.lightbox-open { overflow:hidden; }
 /* ---------- تم یکپارچه روز و شب ---------- */
 :root {
   color-scheme: dark;
-  --bg: #050d19;
+  --bg: #050b18;
   --surface: rgba(255,255,255,.04);
   --surface-hover: rgba(255,255,255,.075);
-  --border: rgba(120,180,255,.18);
+  --border: rgba(95,190,255,.2);
   --text: #e8f1ff;
   --muted: #8ea3c0;
-  --accent: #22d3ee;
-  --accent-2: #2563eb;
+  --accent: #35e5ff;
+  --accent-2: #4778ff;
   --shadow-soft: 0 14px 36px rgba(0,0,0,.2);
 }
 :root[data-theme="light"] {
@@ -964,4 +934,64 @@ body.reading-mode .article-tools { opacity:.78; }
   .navbar .nav-tools { order:3; gap:7px; }
   .navbar .theme-toggle { order:initial; width:38px; min-width:38px; height:38px; }
   .navbar .search-trigger { order:initial; }
+}
+
+
+/* ---------- پرداخت نهایی ظاهر نئونی و سبک ---------- */
+:root:not([data-theme="light"]) .navbar {
+  background: rgba(4,11,24,.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom-color: rgba(95,190,255,.2);
+}
+.navbar.scrolled {
+  box-shadow: 0 10px 32px rgba(0,0,0,.24), 0 1px 0 rgba(53,229,255,.07);
+}
+.hero-content { position: relative; max-width: 680px; }
+.hero .kicker {
+  display: inline-flex; align-items: center;
+  padding: 5px 13px; border: 1px solid rgba(53,229,255,.28);
+  border-radius: 999px; background: rgba(53,229,255,.07);
+  box-shadow: 0 0 22px rgba(34,211,238,.09);
+  letter-spacing: .02em;
+}
+.hero h1 { text-shadow: 0 0 28px rgba(34,211,238,.12); }
+:root[data-theme="light"] .hero h1 { text-shadow: none; }
+:root:not([data-theme="light"]) .card {
+  background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+  border-color: rgba(95,190,255,.17);
+}
+:root:not([data-theme="light"]) .card:hover {
+  border-color: rgba(53,229,255,.48);
+  box-shadow: 0 12px 34px rgba(0,0,0,.2), 0 0 0 1px rgba(53,229,255,.08), 0 0 24px rgba(34,211,238,.09);
+}
+:root[data-theme="light"] .card { background: var(--surface); }
+.section h2::before { box-shadow: 0 0 12px rgba(53,229,255,.24); }
+:root:not([data-theme="light"]) .theme-toggle,
+:root:not([data-theme="light"]) .search-trigger {
+  border-color: rgba(95,190,255,.24);
+}
+.theme-toggle:hover, .search-trigger:hover {
+  box-shadow: 0 0 18px rgba(34,211,238,.12);
+}
+.btn {
+  box-shadow: 0 6px 20px rgba(34,211,238,.16);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.btn:hover {
+  box-shadow: 0 9px 26px rgba(34,211,238,.28);
+  filter: saturate(1.08);
+}
+.gallery figure { transition: border-color .22s ease, box-shadow .22s ease; }
+.gallery figure:hover {
+  border-color: rgba(53,229,255,.42);
+  box-shadow: 0 10px 28px rgba(0,0,0,.18), 0 0 20px rgba(34,211,238,.08);
+}
+:root[data-theme="light"] .gallery figure:hover { box-shadow: 0 10px 26px rgba(30,55,85,.1); }
+@media (max-width:720px) {
+  .hero .kicker { padding: 4px 11px; }
+  .navbar .nav-tools { gap: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery figure { transition: none !important; }
 }
