@@ -924,3 +924,34 @@ body.site-search-open { overflow:hidden; }
   .hero-actions { gap:9px; }
   .hero-actions .btn { padding:10px 18px; font-size:.9rem; }
 }
+
+
+/* ---------- ابزارهای مطالعه و چاپ خبر ---------- */
+.article-tools { display:flex; flex-wrap:wrap; gap:9px; margin-top:22px; }
+.article-tools .share-button { margin-top:0; }
+.article-tool[aria-pressed="true"] { color:#021019; background:var(--accent); border-color:var(--accent); }
+body.reading-mode .navbar,
+body.reading-mode .footer,
+body.reading-mode .site-search-overlay,
+body.reading-mode .scroll-progress,
+body.reading-mode .to-top { display:none !important; }
+body.reading-mode .page { padding-top:24px; }
+body.reading-mode .page .section { max-width:860px; padding-top:28px; }
+body.reading-mode .article { max-width:780px; margin-inline:auto; font-size:1.12rem; line-height:2.15; }
+body.reading-mode .article h1 { margin-bottom:28px; }
+body.reading-mode .article p { margin-bottom:1.35em; }
+body.reading-mode .article-tools { opacity:.78; }
+@media print {
+  @page { margin:18mm; }
+  body, html { color:#111 !important; background:#fff !important; }
+  .navbar, .footer, .scroll-progress, .to-top, .back, .article-tools,
+  .theme-toggle, .site-search-overlay { display:none !important; }
+  .page { min-height:0; padding:0 !important; }
+  .page .section, .article { max-width:none !important; padding:0 !important; }
+  .article { color:#111 !important; font-size:12pt; line-height:1.9; }
+  .article h1 { color:#111 !important; font-size:20pt; }
+  .article time { color:#444 !important; }
+  .article p { color:#222 !important; break-inside:avoid; }
+  .article-img, .article-video { max-width:100%; break-inside:avoid; }
+  a { color:#111 !important; text-decoration:none !important; }
+}
