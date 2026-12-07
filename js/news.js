@@ -119,7 +119,8 @@ function showArticle(item) {
       if (error.name !== 'AbortError') console.error(error);
     }
   });
-  tools.append(share);\n  article.append(tools);
+  tools.append(share);
+  article.append(tools);
   view.append(back, article);
 }
 
