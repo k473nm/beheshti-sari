@@ -995,3 +995,86 @@ body.reading-mode .article-tools { opacity:.78; }
 @media (prefers-reduced-motion: reduce) {
   .gallery figure { transition: none !important; }
 }
+
+/* ---------- اصلاح خوانایی هدر و نوار ناوبری در هر دو تم ---------- */
+/* در تم تیره، لایه‌ها فقط به اندازهٔ لازم برای خوانایی متن روی عکس باقی می‌مانند. */
+:root:not([data-theme="light"]) .hero {
+  background:
+    linear-gradient(to left, rgba(5,13,25,.62) 18%, rgba(5,13,25,.08) 78%),
+    linear-gradient(to top, var(--bg) 0%, var(--bg) 3%, rgba(5,13,25,.58) 25%, transparent 66%),
+    var(--hero-image) center 35% / cover;
+}
+
+/* در تم روشن، پوشش سفیدِ سنگین حذف می‌شود تا خود تصویر واضح و زنده دیده شود. */
+:root[data-theme="light"] .hero {
+  background:
+    linear-gradient(to left, rgba(244,247,251,.58) 10%, rgba(244,247,251,.22) 46%, rgba(244,247,251,.035) 100%),
+    linear-gradient(to top, var(--bg) 0%, var(--bg) 2%, rgba(244,247,251,.18) 27%, transparent 66%),
+    var(--hero-image) center 35% / cover;
+}
+:root[data-theme="light"] .hero-content {
+  text-shadow: 0 1px 12px rgba(244,247,251,.22);
+}
+:root[data-theme="light"] .hero h1 {
+  color: #142a43;
+  text-shadow: 0 1px 10px rgba(255,255,255,.28);
+}
+:root[data-theme="light"] .hero .kicker {
+  color: #087b98;
+  background: rgba(255,255,255,.72);
+  border-color: rgba(8,133,165,.25);
+  box-shadow: 0 5px 18px rgba(30,55,85,.08);
+}
+
+/* نوار بالایی در تم روشن با زمینهٔ سرد و هماهنگ با پالت سایت */
+:root[data-theme="light"] .navbar,
+:root[data-theme="light"] .navbar.scrolled {
+  background: rgba(232,240,248,.96);
+  border-bottom: 1px solid rgba(49,95,145,.16);
+  box-shadow: 0 5px 22px rgba(30,55,85,.09);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+:root[data-theme="light"] .brand { color: #172f4a; }
+:root[data-theme="light"] .brand small { color: #087f9d; }
+:root[data-theme="light"] .nav-links { background: transparent; }
+:root[data-theme="light"] .nav-links a {
+  color: #405873;
+  border-radius: 9px;
+  transition: color .2s ease, background .2s ease;
+}
+:root[data-theme="light"] .nav-links a:hover,
+:root[data-theme="light"] .nav-links a.active {
+  color: #087f9d;
+  background: rgba(8,133,165,.075);
+}
+:root[data-theme="light"] .nav-links a::after {
+  background: #0785a5;
+}
+:root[data-theme="light"] .navbar .theme-toggle,
+:root[data-theme="light"] .navbar .search-trigger,
+:root[data-theme="light"] .navbar .menu-toggle {
+  color: #29445f;
+  background: rgba(255,255,255,.76);
+  border-color: rgba(49,95,145,.19);
+  box-shadow: 0 2px 8px rgba(30,55,85,.045);
+}
+:root[data-theme="light"] .navbar .theme-toggle:hover,
+:root[data-theme="light"] .navbar .search-trigger:hover,
+:root[data-theme="light"] .navbar .menu-toggle:hover {
+  color: #087f9d;
+  background: #fff;
+  border-color: rgba(8,133,165,.38);
+}
+@media (max-width:720px) {
+  :root[data-theme="light"] .navbar .nav-links {
+    background: rgba(232,240,248,.985);
+    border-top: 1px solid rgba(49,95,145,.10);
+    box-shadow: 0 16px 28px rgba(30,55,85,.12);
+  }
+  :root[data-theme="light"] .navbar .nav-links a {
+    padding-inline: 20px;
+    border-radius: 0;
+  }
+}
+
