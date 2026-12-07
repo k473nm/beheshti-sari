@@ -297,3 +297,128 @@ const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموز
   close.addEventListener('click', hide);
   overlay.addEventListener('click', event => { if (event.target === overlay) hide(); });
 })();
+
+
+// ---------- جست‌وجوی سراسری واقعی سایت ----------
+(function initSiteSearch() {
+  const navbar = document.querySelector('.navbar');
+  if (!navbar || document.querySelector('.admin')) return;
+
+  const trigger = el('button', 'search-trigger', 'جست‌وجو');
+  trigger.type = 'button';
+  trigger.setAttribute('aria-label', 'جست‌وجو در همه بخش‌های سایت');
+  trigger.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>جست‌وجو</span><kbd>Ctrl K</kbd>';
+  navbar.append(trigger);
+
+  const overlay = el('div', 'site-search-overlay');
+  overlay.hidden = true;
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'جست‌وجوی سراسری سایت');
+  const panel = el('section', 'site-search-panel');
+  const heading = el('div', 'site-search-heading');
+  heading.append(el('b', '', 'جست‌وجو در سایت'));
+  const close = el('button', 'site-search-close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'بستن جست‌وجو');
+  heading.append(close);
+  const input = el('input', 'site-search-input');
+  input.type = 'search';
+  input.placeholder = 'خبر، اطلاعیه، فایل، رویداد یا افتخار…';
+  input.setAttribute('aria-label', 'عبارت مورد جست‌وجو');
+  input.autocomplete = 'off';
+  const hint = el('p', 'site-search-hint', 'برای جست‌وجو در عنوان و توضیحات، عبارت موردنظر را بنویسید.');
+  const results = el('div', 'site-search-results');
+  panel.append(heading, input, hint, results);
+  overlay.append(panel);
+  document.body.append(overlay);
+
+  let index = [];
+  let loaded = false;
+  let previousFocus = null;
+
+  function normalizeSearch(value) {
+    return String(value || '').toLocaleLowerCase('fa')
+      .replace(/[\u064A]/g, 'ی').replace(/[\u0643]/g, 'ک')
+      .replace(/[\u200c\s]+/g, ' ').trim();
+  }
+
+  async function loadIndex() {
+    if (loaded) return;
+    hint.textContent = 'در حال آماده‌سازی اطلاعات…';
+    const [news, events, downloads, honors] = await Promise.allSettled([
+      getData('news'), getData('events'), getData('downloads'), getData('honors')
+    ]);
+    const add = (result, mapper) => {
+      if (result.status === 'fulfilled' && Array.isArray(result.value)) index.push(...result.value.map(mapper));
+    };
+    add(news, item => ({ type: 'خبر', title: item.title, detail: [item.date, item.summary].filter(Boolean).join(' · '), search: [item.title,item.summary,item.body,item.date].join(' '), href: `${PAGE_PREFIX}news.html?id=${encodeURIComponent(item.id)}` }));
+    add(events, item => ({ type: 'تقویم', title: item.title, detail: [item.date,item.endDate].filter(Boolean).join(' تا '), search: [item.title,item.date,item.endDate].join(' '), href: `${PAGE_PREFIX}calendar.html` }));
+    add(downloads, item => ({ type: 'فایل', title: item.title, detail: [DOWNLOAD_CATEGORIES[item.category],item.description].filter(Boolean).join(' · '), search: [item.title,item.description,item.category].join(' '), href: /^(https?:|data:|\/)/i.test(item.file) ? item.file : `${SITE_ROOT}${item.file}` }));
+    add(honors, item => ({ type: 'افتخار', title: item.title, detail: [item.year,item.student,item.description].filter(Boolean).join(' · '), search: [item.title,item.student,item.description,item.year].join(' '), href: `${PAGE_PREFIX}honors.html` }));
+    loaded = true;
+    hint.textContent = index.length ? 'نتایج از اخبار، تقویم، مرکز دانلود و افتخارات نمایش داده می‌شوند.' : 'فعلاً اطلاعاتی برای جست‌وجو در دسترس نیست.';
+  }
+
+  function renderResults() {
+    const term = normalizeSearch(input.value);
+    results.replaceChildren();
+    if (!term) {
+      hint.textContent = 'برای جست‌وجو در عنوان و توضیحات، عبارت موردنظر را بنویسید.';
+      return;
+    }
+    const matches = index.filter(item => normalizeSearch(item.search).includes(term)).slice(0, 12);
+    if (!matches.length) {
+      results.append(el('p', 'site-search-empty', 'نتیجه‌ای پیدا نشد. عبارت دیگری را امتحان کنید.'));
+      return;
+    }
+    hint.textContent = `${faDigits(matches.length)} نتیجه نمایش داده می‌شود.`;
+    matches.forEach(item => {
+      const link = el('a', 'site-search-result');
+      link.href = item.href;
+      const text = el('span', 'site-search-result-copy');
+      text.append(el('b', '', item.title), el('small', '', item.detail || item.type));
+      link.append(text, el('span', 'site-search-result-type', item.type));
+      results.append(link);
+    });
+  }
+
+  async function openSearch() {
+    previousFocus = document.activeElement;
+    overlay.hidden = false;
+    document.body.classList.add('site-search-open');
+    input.value = '';
+    results.replaceChildren();
+    hint.textContent = 'در حال آماده‌سازی اطلاعات…';
+    input.focus();
+    try { await loadIndex(); } catch (error) {
+      console.error(error);
+      hint.textContent = 'بارگذاری اطلاعات جست‌وجو ممکن نشد. دوباره تلاش کنید.';
+    }
+    renderResults();
+  }
+
+  function closeSearch() {
+    overlay.hidden = true;
+    document.body.classList.remove('site-search-open');
+    previousFocus?.focus?.();
+  }
+
+  trigger.addEventListener('click', openSearch);
+  close.addEventListener('click', closeSearch);
+  input.addEventListener('input', renderResults);
+  overlay.addEventListener('click', event => { if (event.target === overlay) closeSearch(); });
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (overlay.hidden) openSearch(); else input.focus();
+    } else if (event.key === 'Escape' && !overlay.hidden) {
+      closeSearch();
+    } else if (!overlay.hidden && event.key === 'Tab') {
+      const focusables = [input, close];
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+})();
