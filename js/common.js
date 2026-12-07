@@ -415,7 +415,7 @@ const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموز
     } else if (event.key === 'Escape' && !overlay.hidden) {
       closeSearch();
     } else if (!overlay.hidden && event.key === 'Tab') {
-      const focusables = [input, close];
+      const focusables = [...panel.querySelectorAll('button, input, a[href]')];
       const first = focusables[0], last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
