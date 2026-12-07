@@ -89,7 +89,21 @@ function showArticle(item) {
     article.append(player);
   }
   (item.body || item.summary || '').split('\n\n').forEach(p => article.append(el('p', '', p)));
-  const share = el('button','share-button','اشتراک‌گذاری خبر');
+  const tools = el('div', 'article-tools');
+  const reading = el('button', 'share-button article-tool', 'حالت مطالعه');
+  reading.type = 'button';
+  reading.setAttribute('aria-pressed', 'false');
+  reading.addEventListener('click', () => {
+    const active = document.body.classList.toggle('reading-mode');
+    reading.setAttribute('aria-pressed', String(active));
+    reading.textContent = active ? 'خروج از حالت مطالعه' : 'حالت مطالعه';
+  });
+  const print = el('button', 'share-button article-tool', 'چاپ خبر');
+  print.type = 'button';
+  print.addEventListener('click', () => window.print());
+  tools.append(reading, print);
+
+  const share = el('button','share-button article-tool','اشتراک‌گذاری خبر');
   share.type = 'button';
   share.addEventListener('click', async () => {
     const shareData = { title: item.title, text: item.summary || item.title, url: location.href };
@@ -105,7 +119,7 @@ function showArticle(item) {
       if (error.name !== 'AbortError') console.error(error);
     }
   });
-  article.append(share);
+  tools.append(share);\n  article.append(tools);
   view.append(back, article);
 }
 
