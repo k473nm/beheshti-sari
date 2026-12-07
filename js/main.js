@@ -101,3 +101,24 @@ async function renderGalleryHome() {
   }
 }
 renderGalleryHome();
+
+
+// ---------- آمار واقعی و خودکار محتوای سایت ----------
+async function renderSiteStats() {
+  const root = document.getElementById('site-stats');
+  if (!root) return;
+  const sources = await Promise.allSettled([
+    getData('news'), getData('downloads'), getData('honors'), getData('events')
+  ]);
+  const labels = ['خبر منتشرشده', 'فایل قابل دریافت', 'افتخار ثبت‌شده', 'رویداد تقویم'];
+  const values = sources.map(result => result.status === 'fulfilled' && Array.isArray(result.value) ? result.value.length : null);
+  root.replaceChildren();
+  values.forEach((value, index) => {
+    if (value === null) return;
+    const card = el('div', 'card site-stat');
+    card.append(el('b', 'site-stat-number', faDigits(value)), el('span', 'site-stat-label', labels[index]));
+    root.append(card);
+  });
+  if (!root.children.length) root.hidden = true;
+}
+renderSiteStats();
