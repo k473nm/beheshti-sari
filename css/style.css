@@ -955,3 +955,13 @@ body.reading-mode .article-tools { opacity:.78; }
   .article-img, .article-video { max-width:100%; break-inside:avoid; }
   a { color:#111 !important; text-decoration:none !important; }
 }
+
+
+/* ابزارهای کنار هم در نوار بالای سایت */
+.nav-tools { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.navbar .theme-toggle { margin:0; }
+@media (max-width:720px) {
+  .navbar .nav-tools { order:3; gap:7px; }
+  .navbar .theme-toggle { order:initial; width:38px; min-width:38px; height:38px; }
+  .navbar .search-trigger { order:initial; }
+}
