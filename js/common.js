@@ -308,7 +308,11 @@ const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموز
   trigger.type = 'button';
   trigger.setAttribute('aria-label', 'جست‌وجو در همه بخش‌های سایت');
   trigger.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>جست‌وجو</span><kbd>Ctrl K</kbd>';
-  navbar.append(trigger);
+  const navTools = el('div', 'nav-tools');
+  const themeToggle = navbar.querySelector('.theme-toggle');
+  if (themeToggle) navTools.append(themeToggle);
+  navTools.append(trigger);
+  navbar.append(navTools);
 
   const overlay = el('div', 'site-search-overlay');
   overlay.hidden = true;
