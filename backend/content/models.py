@@ -59,6 +59,7 @@ class Download(models.Model):
     title = models.CharField("عنوان فایل", max_length=250)
     category = models.CharField("دسته‌بندی", max_length=80, blank=True)
     file = models.FileField("فایل", upload_to="downloads/")
+    download_count = models.PositiveIntegerField("تعداد دانلود", default=0, editable=False)
     is_published = models.BooleanField("منتشر شود", default=True)
 
     class Meta:
@@ -81,3 +82,39 @@ class Channel(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class GalleryItem(models.Model):
+    MEDIA_TYPES = [("image", "تصویر"), ("video", "ویدیو")]
+    title = models.CharField("عنوان", max_length=200)
+    category = models.CharField("دسته‌بندی", max_length=80, blank=True)
+    media_type = models.CharField("نوع رسانه", max_length=10, choices=MEDIA_TYPES, default="image")
+    src = models.CharField("مسیر یا نشانی فایل", max_length=500)
+    order = models.PositiveIntegerField("ترتیب نمایش", default=0)
+    is_published = models.BooleanField("منتشر شود", default=True)
+
+    class Meta:
+        ordering = ["order", "-id"]
+        verbose_name = "مورد گالری"
+        verbose_name_plural = "گالری"
+
+    def __str__(self):
+        return self.title
+
+
+class ContactMessage(models.Model):
+    name = models.CharField("نام", max_length=120)
+    phone = models.CharField("شماره تماس", max_length=30, blank=True)
+    email = models.EmailField("ایمیل", blank=True)
+    subject = models.CharField("موضوع", max_length=200, blank=True)
+    message = models.TextField("پیام")
+    is_read = models.BooleanField("خوانده شد", default=False)
+    created_at = models.DateTimeField("زمان ارسال", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "پیام تماس"
+        verbose_name_plural = "پیام‌های تماس"
+
+    def __str__(self):
+        return f"{self.name} - {self.subject or 'بدون موضوع'}"
