@@ -1,23 +1,26 @@
 // کدهای مشترک همه‌ی صفحه‌ها
 
+const SITE_ROOT = location.pathname.includes('/pages/') ? '../' : './';
+const PAGE_PREFIX = location.pathname.includes('/pages/') ? '' : 'pages/';
+
 // ---------- تم سراسری روز و شب ----------
 (function initTheme() {
   const root = document.documentElement;
   const storageKey = 'beheshti-theme';
+  const svg = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const icons = {
+    dark: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'),
+    light: svg('<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"/>')
+  };
+  const isTheme = value => value === 'light' || value === 'dark';
   let currentTheme = root.dataset.theme === 'light' ? 'light' : 'dark';
-
-  function iconMarkup(theme) {
-    return theme === 'dark'
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"/></svg>';
-  }
 
   function applyTheme(theme, persist = true) {
     currentTheme = theme === 'light' ? 'light' : 'dark';
     root.dataset.theme = currentTheme;
+    const label = currentTheme === 'dark' ? 'فعال‌کردن حالت روز' : 'فعال‌کردن حالت شب';
     document.querySelectorAll('.theme-toggle').forEach(button => {
-      button.innerHTML = iconMarkup(currentTheme);
-      const label = currentTheme === 'dark' ? 'فعال‌کردن حالت روز' : 'فعال‌کردن حالت شب';
+      button.innerHTML = icons[currentTheme];
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
       button.setAttribute('aria-pressed', String(currentTheme === 'light'));
@@ -30,32 +33,22 @@
 
   try {
     const saved = localStorage.getItem(storageKey);
-    if (saved === 'light' || saved === 'dark') currentTheme = saved;
+    if (isTheme(saved)) currentTheme = saved;
   } catch (_) {}
-  applyTheme(currentTheme, false);
 
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'theme-toggle';
-  button.innerHTML = iconMarkup(currentTheme);
-  const initialLabel = currentTheme === 'dark' ? 'فعال‌کردن حالت روز' : 'فعال‌کردن حالت شب';
-  button.setAttribute('aria-label', initialLabel);
-  button.setAttribute('title', initialLabel);
-  button.setAttribute('aria-pressed', String(currentTheme === 'light'));
   button.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
   const navbar = document.querySelector('.navbar');
   if (navbar) navbar.append(button);
-  else {
-    const admin = document.querySelector('.admin');
-    if (admin) admin.prepend(button);
-  }
+  else document.querySelector('.admin')?.prepend(button);
+  applyTheme(currentTheme, false);
+
   window.addEventListener('storage', event => {
-    if (event.key === storageKey && (event.newValue === 'light' || event.newValue === 'dark')) applyTheme(event.newValue, false);
+    if (event.key === storageKey && isTheme(event.newValue)) applyTheme(event.newValue, false);
   });
 })();
-
-const SITE_ROOT = location.pathname.includes('/pages/') ? '../' : './';
-const PAGE_PREFIX = location.pathname.includes('/pages/') ? '' : 'pages/';
 
 
 // ---------- منوی موبایل ----------
@@ -63,37 +56,24 @@ const menuButton = document.querySelector('.menu-toggle');
 const nav = document.getElementById('nav');
 
 if (menuButton && nav) {
-  const closeMenu = (restoreFocus = false) => {
-    nav.classList.remove('show');
-    menuButton.setAttribute('aria-expanded', 'false');
-    menuButton.setAttribute('aria-label', 'باز کردن منو');
-    menuButton.textContent = '☰';
-    if (restoreFocus) menuButton.focus();
-  };
-
-  menuButton.addEventListener('click', () => {
-    const open = !nav.classList.contains('show');
+  const setMenu = (open, restoreFocus = false) => {
     nav.classList.toggle('show', open);
     menuButton.setAttribute('aria-expanded', String(open));
     menuButton.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
     menuButton.textContent = open ? '×' : '☰';
-  });
+    if (restoreFocus) menuButton.focus();
+  };
 
-  nav.addEventListener('click', event => {
-    if (event.target.closest('a')) closeMenu();
-  });
+  menuButton.addEventListener('click', () => setMenu(!nav.classList.contains('show')));
+  nav.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
 
   document.addEventListener('pointerdown', event => {
-    if (!nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+    if (!nav.contains(event.target) && !menuButton.contains(event.target)) setMenu(false);
   });
-
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && nav.classList.contains('show')) closeMenu(true);
+    if (event.key === 'Escape' && nav.classList.contains('show')) setMenu(false, true);
   });
-
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 720) closeMenu();
-  });
+  window.addEventListener('resize', () => { if (window.innerWidth > 720) setMenu(false); });
 }
 
 // ---------- خواندن داده از فایل JSON ----------
@@ -111,10 +91,48 @@ function el(tag, className, text) {
   return node;
 }
 
+// ---------- نشانی فایل: نشانی کامل بماند، مسیر داخلی به ریشه‌ی سایت وصل شود ----------
+function assetUrl(path) {
+  return /^(https?:|data:|\/)/i.test(path) ? path : `${SITE_ROOT}${path}`;
+}
+
+// ---------- یکسان‌سازی متن برای جست‌وجو (ی و ک عربی، نیم‌فاصله) ----------
+function normalizeText(value) {
+  return String(value || '').toLocaleLowerCase('fa')
+    .replace(/[\u064A]/g, 'ی').replace(/[\u0643]/g, 'ک')
+    .replace(/[\u200c\s]+/g, ' ').trim();
+}
+
+// ---------- نوار جست‌وجو و دکمه‌های فیلتر (در افتخارات و دانلودها) ----------
+function contentToolbar(label) {
+  const toolbar = el('div', 'content-toolbar');
+  const search = el('input', 'content-search');
+  search.type = 'search';
+  search.placeholder = `${label}…`;
+  search.setAttribute('aria-label', label);
+  const filtersBox = el('div', 'filters');
+  toolbar.append(search, filtersBox);
+  return { toolbar, search, filtersBox };
+}
+
+function renderFilterButtons(box, entries, current, onSelect) {
+  box.replaceChildren();
+  for (const [key, label] of entries) {
+    const button = el('button', key === current ? 'active' : '', label);
+    button.type = 'button';
+    button.dataset.key = key;
+    button.addEventListener('click', () => {
+      [...box.children].forEach(b => b.classList.toggle('active', b.dataset.key === key));
+      onSelect(key);
+    });
+    box.append(button);
+  }
+}
+
 // ---------- عکس بالای کارت ----------
 function cardImage(path, alt = '') {
   const img = el('img', 'news-img');
-  img.src = /^(https?:|data:|\/)/i.test(path) ? path : `${SITE_ROOT}${path}`;
+  img.src = assetUrl(path);
   img.alt = alt;
   img.loading = 'lazy';
   return img;
@@ -136,26 +154,12 @@ function faDigits(value) {
 }
 
 
-// ---------- برچسب‌های مشترک پنل مدیریت ----------
-// توجه: این فهرست‌ها باید با CATEGORIES در honors.js و TYPES در calendar.js یکی باشند
+// ---------- برچسب‌های مشترک ----------
+// کلیدها در پنل مدیریت و صفحه‌های سایت مشترک‌اند
 const HONOR_CATEGORIES = { olympiad: 'المپیاد', konkoor: 'کنکور', kharazmi: 'جشنواره خوارزمی', other: 'سایر' };
 const EVENT_TYPES = { event: 'رویداد', exam: 'امتحان', holiday: 'تعطیلی' };
-
-// ---------- ورود پنهان به پنل مدیریت ----------
-// ۵ بار پشت‌سرهم (در ۳ ثانیه) روی نوشته‌ی پاورقی بزن
-const footerText = document.querySelector('.footer p');
-if (footerText) {
-  let taps = [];
-  footerText.addEventListener('click', () => {
-    const now = Date.now();
-    taps = [...taps.filter(time => now - time < 3000), now];
-    if (taps.length >= 5) location.href = `${PAGE_PREFIX}admin.html`;
-  });
-}
-
-
-// ---------- برچسب‌های مرکز دانلود و کانال‌ها ----------
 const DOWNLOAD_CATEGORIES = { forms: 'فرم‌ها', schedules: 'برنامه‌ها', resources: 'منابع آموزشی', other: 'سایر' };
+const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموزشی', cultural: 'فرهنگی', sports: 'ورزشی', competition: 'مسابقات', other: 'سایر' };
 
 const CHANNEL_PLATFORMS = {
   eitaa: { label: 'ایتا', icon: '📣' },
@@ -173,6 +177,17 @@ function formatSize(bytes) {
   return `${faDigits((bytes / 1048576).toFixed(1)).replace('.', '٫')} مگابایت`;
 }
 
+// ---------- ورود پنهان به پنل مدیریت ----------
+// ۵ بار پشت‌سرهم (در ۳ ثانیه) روی نوشته‌ی پاورقی بزن
+const footerText = document.querySelector('.footer p');
+if (footerText) {
+  let taps = [];
+  footerText.addEventListener('click', () => {
+    const now = Date.now();
+    taps = [...taps.filter(time => now - time < 3000), now];
+    if (taps.length >= 5) location.href = `${PAGE_PREFIX}admin.html`;
+  });
+}
 
 // ---------- آیکون تب (موقت تا آمدن لوگو) ----------
 if (!document.querySelector('link[rel~="icon"]')) {
@@ -213,9 +228,6 @@ if (!document.querySelector('link[rel~="icon"]')) {
   }, { passive: true });
   update();
 })();
-
-// دسته‌بندی خبرها؛ کلیدها در پنل مدیریت و صفحه اخبار مشترک‌اند
-const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموزشی', cultural: 'فرهنگی', sports: 'ورزشی', competition: 'مسابقات', other: 'سایر' };
 
 
 // ---------- بزرگ‌نمایی سراسری تصاویر سایت ----------
@@ -337,15 +349,9 @@ const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموز
   overlay.append(panel);
   document.body.append(overlay);
 
-  let index = [];
+  const index = [];
   let loaded = false;
   let previousFocus = null;
-
-  function normalizeSearch(value) {
-    return String(value || '').toLocaleLowerCase('fa')
-      .replace(/[\u064A]/g, 'ی').replace(/[\u0643]/g, 'ک')
-      .replace(/[\u200c\s]+/g, ' ').trim();
-  }
 
   async function loadIndex() {
     if (loaded) return;
@@ -356,22 +362,23 @@ const NEWS_CATEGORIES = { announcement: 'اطلاعیه', educational: 'آموز
     const add = (result, mapper) => {
       if (result.status === 'fulfilled' && Array.isArray(result.value)) index.push(...result.value.map(mapper));
     };
-    add(news, item => ({ type: 'خبر', title: item.title, detail: [item.date, item.summary].filter(Boolean).join(' · '), search: [item.title,item.summary,item.body,item.date].join(' '), href: `${PAGE_PREFIX}news.html?id=${encodeURIComponent(item.id)}` }));
-    add(events, item => ({ type: 'تقویم', title: item.title, detail: [item.date,item.endDate].filter(Boolean).join(' تا '), search: [item.title,item.date,item.endDate].join(' '), href: `${PAGE_PREFIX}calendar.html` }));
-    add(downloads, item => ({ type: 'فایل', title: item.title, detail: [DOWNLOAD_CATEGORIES[item.category],item.description].filter(Boolean).join(' · '), search: [item.title,item.description,item.category].join(' '), href: /^(https?:|data:|\/)/i.test(item.file) ? item.file : `${SITE_ROOT}${item.file}` }));
-    add(honors, item => ({ type: 'افتخار', title: item.title, detail: [item.year,item.student,item.description].filter(Boolean).join(' · '), search: [item.title,item.student,item.description,item.year].join(' '), href: `${PAGE_PREFIX}honors.html` }));
+    const join = (...parts) => parts.join(' ');
+    add(news, item => ({ type: 'خبر', title: item.title, detail: [item.date, item.summary].filter(Boolean).join(' · '), search: join(item.title, item.summary, item.body, item.date), href: `${PAGE_PREFIX}news.html?id=${encodeURIComponent(item.id)}` }));
+    add(events, item => ({ type: 'تقویم', title: item.title, detail: [item.date, item.endDate].filter(Boolean).join(' تا '), search: join(item.title, item.date, item.endDate), href: `${PAGE_PREFIX}calendar.html` }));
+    add(downloads, item => ({ type: 'فایل', title: item.title, detail: [DOWNLOAD_CATEGORIES[item.category], item.description].filter(Boolean).join(' · '), search: join(item.title, item.description, item.category), href: assetUrl(item.file) }));
+    add(honors, item => ({ type: 'افتخار', title: item.title, detail: [item.year, item.student, item.description].filter(Boolean).join(' · '), search: join(item.title, item.student, item.description, item.year), href: `${PAGE_PREFIX}honors.html` }));
     loaded = true;
     hint.textContent = index.length ? 'نتایج از اخبار، تقویم، مرکز دانلود و افتخارات نمایش داده می‌شوند.' : 'فعلاً اطلاعاتی برای جست‌وجو در دسترس نیست.';
   }
 
   function renderResults() {
-    const term = normalizeSearch(input.value);
+    const term = normalizeText(input.value);
     results.replaceChildren();
     if (!term) {
       hint.textContent = 'برای جست‌وجو در عنوان و توضیحات، عبارت موردنظر را بنویسید.';
       return;
     }
-    const matches = index.filter(item => normalizeSearch(item.search).includes(term)).slice(0, 12);
+    const matches = index.filter(item => normalizeText(item.search).includes(term)).slice(0, 12);
     if (!matches.length) {
       results.append(el('p', 'site-search-empty', 'نتیجه‌ای پیدا نشد. عبارت دیگری را امتحان کنید.'));
       return;
