@@ -2,6 +2,10 @@ name: Backend checks
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-checks.yml'
 
 permissions:
   contents: write
