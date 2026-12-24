@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050d19">
   <meta name="robots" content="noindex, follow">
-  <!-- صفحهٔ ۴۰۴ ممکن است در هر آدرسی نمایش داده شود، پس مسیر پایه را بر اساس آدرس فعلی تعیین می‌کنیم.
-       روی دامنهٔ جدا (مثلاً .ir) هم همین اسکریپت مسیر درست را انتخاب می‌کند. -->
+  <!-- صفحهٔ ۴۰۴ ممکن است در هر آدرسی نمایش داده شود، پس مسیر پایه ثابت است.
+       اگر سایت روی دامنهٔ اصلی رفت (مثلاً .ir)، کافی است مقدار href را به "/" تغییر بدهی؛
+       اسکریپت زیر هم روی دامنهٔ جدا مسیر را خودکار اصلاح می‌کند. -->
+  <base id="site-base" href="/beheshti-sari/">
   <script>
     (function () {
       var p = location.pathname;
-      var base = (p === '/beheshti-sari' || p.indexOf('/beheshti-sari/') === 0) ? '/beheshti-sari/' : '/';
-      var tag = document.createElement('base');
-      tag.href = base;
-      document.head.appendChild(tag);
+      if (!(p === '/beheshti-sari' || p.indexOf('/beheshti-sari/') === 0)) {
+        document.getElementById('site-base').href = '/';
+      }
     })();
   </script>
   <title>صفحه پیدا نشد (۴۰۴) | دبیرستان شهید بهشتی ساری</title>
