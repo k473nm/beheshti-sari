@@ -346,3 +346,20 @@ body.bookmarks-open { overflow: hidden; }
   .quick .card:hover .icon, .news-card:hover .news-img, .info-row:hover,
   .nf-links a:hover, .bookmark-btn:hover, .page-title > .bookmark-btn:hover { transform: none !important; }
 }
+
+/* ---------- نوار بالا: سطح یکدست، بدون هم‌پوشانی ---------- */
+.navbar {
+  transition: transform .32s cubic-bezier(.2, .7, .2, 1), background .3s, box-shadow .3s, border-color .3s;
+}
+.navbar.nav-hidden { transform: translateY(calc(-100% - 22px)); pointer-events: none; }
+:root:not([data-theme="light"]) .navbar,
+:root:not([data-theme="light"]) .navbar.scrolled { background: rgba(8, 17, 33, .95) !important; }
+:root:not([data-theme="light"]) .navbar.scrolled { background: rgba(6, 13, 25, .985) !important; }
+:root[data-theme="light"] .navbar,
+:root[data-theme="light"] .navbar.scrolled { background: rgba(238, 244, 250, .97) !important; }
+.bookmark-trigger svg { fill: none; stroke: currentColor; }
+.hero-tag-icon { width: 15px; height: 15px; flex: none; color: var(--accent); }
+html { scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: reduce) {
+  .navbar { transition: none !important; }
+}
