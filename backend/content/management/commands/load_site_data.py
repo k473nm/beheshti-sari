@@ -3,7 +3,8 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.core.management.color import no_style
+from django.db import connection, transaction
 
 from content.models import CalendarEvent, Channel, Download, GalleryItem, Honor, News
 
@@ -98,6 +99,12 @@ class Command(BaseCommand):
             "platform": item.get("platform", ""),
             "url": item.get("url", ""),
         })
+
+        # Rows are imported with explicit ids, so the id sequences must be moved
+        # forward; otherwise the next row created in the admin panel gets id 1.
+        with connection.cursor() as cursor:
+            for statement in connection.ops.sequence_reset_sql(no_style(), [News, Honor, CalendarEvent, Download, GalleryItem, Channel]):
+                cursor.execute(statement)
 
         summary = "، ".join(f"{name}: {count}" for name, count in counts.items())
         self.stdout.write(self.style.SUCCESS(f"داده‌های سایت بارگذاری شد ({summary})."))
