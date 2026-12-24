@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /beheshti-sari/pages/admin.html
+Disallow: /beheshti-sari/admin.html
+
+Sitemap: https://k473nm.github.io/beheshti-sari/sitemap.xml
