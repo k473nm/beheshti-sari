@@ -1,46 +1,59 @@
 from django.contrib import admin
+
 from .models import (
     CalendarEvent, Channel, ContactMessage, Download, GalleryItem, Honor, News,
 )
 
+
 @admin.register(News)
 class NewsAdmin(admin.ModelAdmin):
-    list_display = ("title", "date", "is_published", "created_at")
-    list_filter = ("is_published",)
+    list_display = ("title", "category", "date", "is_published", "updated_at")
+    list_filter = ("is_published", "category")
+    list_editable = ("is_published", "category")
     search_fields = ("title", "summary", "body")
-    list_editable = ("is_published",)
+    readonly_fields = ("created_at", "updated_at")
+    date_hierarchy = "created_at"
+
 
 @admin.register(Honor)
 class HonorAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "year", "is_published")
+    list_display = ("title", "category", "year", "is_published", "updated_at")
     list_filter = ("category", "year", "is_published")
-    search_fields = ("title", "student", "description")
     list_editable = ("is_published",)
+    search_fields = ("title", "student", "description")
+    readonly_fields = ("updated_at",)
+
 
 @admin.register(CalendarEvent)
 class CalendarEventAdmin(admin.ModelAdmin):
-    list_display = ("date", "title", "event_type")
-    list_filter = ("event_type",)
-    search_fields = ("title", "description")
+    list_display = ("date", "end_date", "title", "type", "updated_at")
+    list_filter = ("type",)
+    search_fields = ("title", "description", "date")
+    readonly_fields = ("updated_at",)
+
 
 @admin.register(Download)
 class DownloadAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "download_count", "is_published")
+    list_display = ("title", "category", "ext", "size", "download_count", "is_published")
     list_filter = ("category", "is_published")
-    search_fields = ("title",)
-    readonly_fields = ("download_count",)
+    search_fields = ("title", "description", "category")
+    readonly_fields = ("ext", "size", "download_count", "created_at", "updated_at")
+
 
 @admin.register(Channel)
 class ChannelAdmin(admin.ModelAdmin):
     list_display = ("title", "platform", "url")
     search_fields = ("title", "platform")
 
+
 @admin.register(GalleryItem)
 class GalleryItemAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "media_type", "order", "is_published")
+    list_display = ("title", "category", "media_type", "date", "order", "is_published")
     list_filter = ("media_type", "category", "is_published")
-    search_fields = ("title", "category")
     list_editable = ("order", "is_published")
+    search_fields = ("title", "category")
+    readonly_fields = ("updated_at",)
+
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
