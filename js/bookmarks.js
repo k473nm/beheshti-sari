@@ -155,7 +155,7 @@
   }
 
   function syncButtons() {
-    document.querySelectorAll('.bookmark-btn[data-bookmark-id]').forEach(button => {
+    document.querySelectorAll('[data-bookmark-id]').forEach(button => {
       const id = button.dataset.bookmarkId;
       const item = items.find(saved => saved.id === id);
       button.setAttribute('aria-pressed', String(Boolean(item)));
@@ -213,7 +213,7 @@
     const text = title.textContent.trim();
     if (!text) return;
     title.dataset.bookmarkReady = '1';
-    const path = toSitePath(location.href).split('#')[0];
+    const path = toSitePath(location.href).split(/[?#]/)[0];
     const item = { id: `page:${path}`, type: 'page', title: text, url: path };
     title.append(makeButton(item, 'title-bookmark'));
   }
