@@ -1,0 +1,12 @@
+/* ---------- کارت خبر: برچسب دسته‌بندی و متن پررنگ ---------- */
+.news-card .tag {
+  align-self: flex-start;
+  font-size: .78rem;
+  line-height: 1.9;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 999px;
+  padding: 0 10px;
+}
+.news-card strong, .article strong { font-weight: 800; color: var(--text); }
