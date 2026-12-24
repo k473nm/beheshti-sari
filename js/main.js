@@ -116,9 +116,32 @@ async function renderSiteStats() {
   values.forEach((value, index) => {
     if (value === null) return;
     const card = el('div', 'card site-stat');
-    card.append(el('b', 'site-stat-number', faDigits(value)), el('span', 'site-stat-label', labels[index]));
+    const number = el('b', 'site-stat-number', faDigits(value));
+    card.append(number, el('span', 'site-stat-label', labels[index]));
     root.append(card);
+    animateStatNumber(number, value);
   });
   if (!root.children.length) root.hidden = true;
+}
+
+// شمارش صعودی اعداد آمار، وقتی کارت‌ها در صفحه دیده شوند
+function animateStatNumber(node, value) {
+  if (value < 2 || !('IntersectionObserver' in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  node.textContent = faDigits(0);
+  const seen = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    seen.disconnect();
+    const started = performance.now();
+    const duration = 900;
+    const step = now => {
+      const progress = Math.min(1, (now - started) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      node.textContent = faDigits(Math.round(value * eased));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.4 });
+  seen.observe(node);
 }
 renderSiteStats();
