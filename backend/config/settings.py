@@ -102,7 +102,12 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
     X_FRAME_OPTIONS = "DENY"
+
+# Public forms are small; large bodies are rejected before they reach a view.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
 
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
@@ -113,6 +118,7 @@ REST_FRAMEWORK = {
         "anon": "600/hour",
         "contact": "5/hour",
         "hit": "60/hour",
+        "search": "300/hour",
     },
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "1")),  # the host's proxy sits in front of the app
 }
