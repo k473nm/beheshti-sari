@@ -1,7 +1,16 @@
 // کدهای مشترک همه‌ی صفحه‌ها
 
-const SITE_ROOT = location.pathname.includes('/pages/') ? '../' : './';
-const PAGE_PREFIX = location.pathname.includes('/pages/') ? '' : 'pages/';
+// ریشهٔ سایت از آدرس خود اسکریپت به دست می‌آید؛ روی دامنهٔ جدا و صفحهٔ ۴۰۴ هم درست کار می‌کند.
+const SITE_ROOT = (() => {
+  const src = document.currentScript?.src;
+  if (src) {
+    const path = new URL(src).pathname;
+    if (path.includes('/js/')) return path.split('/js/')[0] + '/';
+  }
+  return location.pathname.includes('/pages/') ? '../' : './';
+})();
+// اگر صفحه در ریشهٔ سایت است، لینک‌های کوتاه به پوشهٔ pages اشاره می‌کنند.
+const PAGE_PREFIX = new URL('.', document.baseURI).pathname === SITE_ROOT ? 'pages/' : '';
 
 // ---------- تم سراسری روز و شب ----------
 (function initTheme() {
