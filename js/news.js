@@ -70,7 +70,7 @@ function showArticle(item) {
   const back = el('a', 'back', '→ همه‌ی اخبار');
   back.href = 'news.html';
   const article = el('article', 'article');
-  article.append(el('time', '', item.date), el('h1', '', item.title));
+  article.append(el('time', '', item.date), appendRichText(el('h1'), item.title));
   if (item.image) {
     const img = el('img', 'article-img');
     img.src = /^(https?:|data:|\/)/i.test(item.image) ? item.image : `${SITE_ROOT}${item.image}`;
@@ -88,7 +88,7 @@ function showArticle(item) {
     player.append(source, el('p', '', 'مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.'));
     article.append(player);
   }
-  (item.body || item.summary || '').split('\n\n').forEach(p => article.append(el('p', '', p)));
+  (item.body || item.summary || '').split('\n\n').forEach(p => article.append(appendRichText(el('p'), p)));
   const tools = el('div', 'article-tools');
   const reading = el('button', 'share-button article-tool', 'حالت مطالعه');
   reading.type = 'button';
