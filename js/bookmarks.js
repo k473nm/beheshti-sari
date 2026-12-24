@@ -32,12 +32,6 @@
   let panelOpen = false;
   let previousFocus = null;
 
-  function persist() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
-    syncButtons();
-    if (panelOpen) renderList();
-  }
-
   function isSaved(id) {
     return items.some(item => item.id === id);
   }
@@ -54,6 +48,7 @@
   trigger.setAttribute('aria-label', 'ذخیره‌شده‌ها برای مطالعه');
   trigger.innerHTML = `${svg}<span class="label">ذخیره‌ها</span><span class="bookmark-count" hidden></span>`;
   const countBadge = trigger.querySelector('.bookmark-count');
+  updateBadge();
   const navTools = document.querySelector('.nav-tools');
   const navbar = document.querySelector('.navbar');
   if (navTools) navTools.append(trigger);
@@ -78,11 +73,22 @@
   overlay.append(panel);
   document.body.append(overlay);
 
-  function renderList() {
-    list.replaceChildren();
+  function updateBadge() {
     countBadge.textContent = faDigits(items.length);
     countBadge.hidden = items.length === 0;
     trigger.setAttribute('aria-label', items.length ? `ذخیره‌شده‌ها برای مطالعه (${faDigits(items.length)} مورد)` : 'ذخیره‌شده‌ها برای مطالعه');
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
+    updateBadge();
+    syncButtons();
+    if (panelOpen) renderList();
+  }
+
+  function renderList() {
+    list.replaceChildren();
+    updateBadge();
     if (!items.length) {
       list.append(el('p', 'bookmark-empty', 'هنوز چیزی ذخیره نکرده‌ای. روی نشانک کنار خبرها یا بالای صفحه‌ها بزن تا اینجا اضافه شود.'));
       return;
@@ -230,6 +236,7 @@
   window.addEventListener('storage', event => {
     if (event.key === STORAGE_KEY) {
       items = read();
+      updateBadge();
       syncButtons();
       if (panelOpen) renderList();
     }
