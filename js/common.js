@@ -231,12 +231,24 @@ if (!document.querySelector('link[rel~="icon"]')) {
 
   const navbar = document.querySelector('.navbar');
   let waiting = false;   // برای اینکه در هر فریم فقط یک بار محاسبه شود
+  let lastY = window.scrollY;
 
   function update() {
+    const y = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-    toTop.classList.toggle('show', window.scrollY > 600);
-    navbar?.classList.toggle('scrolled', window.scrollY > 24);
+    progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    toTop.classList.toggle('show', y > 600);
+    if (navbar) {
+      navbar.classList.toggle('scrolled', y > 24);
+      // هنگام اسکرول به پایین نوار جمع می‌شود تا روی محتوا نیفتد؛ با اسکرول به بالا برمی‌گردد.
+      const keepOpen = document.body.classList.contains('site-search-open')
+        || document.body.classList.contains('bookmarks-open')
+        || !!nav?.classList.contains('show');
+      if (keepOpen || y < 140) navbar.classList.remove('nav-hidden');
+      else if (y > lastY + 6) navbar.classList.add('nav-hidden');
+      else if (y < lastY - 6) navbar.classList.remove('nav-hidden');
+    }
+    lastY = y;
     waiting = false;
   }
 
