@@ -17,8 +17,8 @@ async function init() {
 }
 
 function showList(news) {
-  document.title = 'اخبار | دبیرستان شهید بهشتی ساری';
-  view.append(el('h1', 'page-title', 'همه‌ی اخبار'));
+  document.title = 'اخبار و اطلاعیه‌ها | دبیرستان شهید بهشتی ساری (سمپاد ساری)';
+  view.append(el('h1', 'page-title', 'همه‌ی اخبار'), el('p', 'page-lead', 'تازه‌ترین خبرها، اطلاعیه‌ها و رویدادهای دبیرستان شهید بهشتی ساری (سمپاد ساری) را اینجا بخوانید.'));
   const toolbar = el('div', 'content-toolbar');
   const search = el('input', 'content-search');
   search.type = 'search';
@@ -66,7 +66,7 @@ function normalize(value) {
 }
 
 function showArticle(item) {
-  document.title = `${item.title} | دبیرستان شهید بهشتی ساری`;
+  document.title = `${item.title} | دبیرستان شهید بهشتی ساری (سمپاد ساری)`;
   const back = el('a', 'back', '→ همه‌ی اخبار');
   back.href = 'news.html';
   const article = el('article', 'article');
