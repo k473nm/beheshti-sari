@@ -12,6 +12,10 @@ const SITE_ROOT = (() => {
 // اگر صفحه در ریشهٔ سایت است، لینک‌های کوتاه به پوشهٔ pages اشاره می‌کنند.
 const PAGE_PREFIX = new URL('.', document.baseURI).pathname === SITE_ROOT ? 'pages/' : '';
 
+// نشانی بک‌اند روی Vercel. اگر پاسخ نداد، سایت داده‌ها را از نسخهٔ استاتیک data/*.json می‌خواند.
+const API_BASE = 'https://beheshti-sari-api.vercel.app/api/';
+const API_NAMES = { news: 'news', events: 'calendar', downloads: 'downloads', honors: 'honors', gallery: 'gallery', channels: 'channels' };
+
 // ---------- تم سراسری روز و شب ----------
 (function initTheme() {
   const root = document.documentElement;
@@ -85,11 +89,35 @@ if (menuButton && nav) {
   window.addEventListener('resize', () => { if (window.innerWidth > 720) setMenu(false); });
 }
 
-// ---------- خواندن داده از فایل JSON ----------
+// ---------- خواندن داده: اول از API، اگر جواب نداد از فایل JSON ----------
 async function getData(name) {
+  const apiName = API_NAMES[name];
+  if (apiName) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(`${API_BASE}${apiName}/`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data)) return apiItems(name, data);
+      }
+    } catch (_) {
+      clearTimeout(timer);
+    }
+  }
   const response = await fetch(`${SITE_ROOT}data/${name}.json`);
   if (!response.ok) throw new Error(`فایل ${name}.json پیدا نشد`);
   return response.json();
+}
+
+// فایل‌های دانلودی که هنوز روی فضای ابری نیستند از پوشهٔ downloads خود سایت خوانده می‌شوند
+function apiItems(name, data) {
+  if (name !== 'downloads') return data;
+  return data.map(item => {
+    const match = /^https?:\/\/[^/]+\/media\/(.+)$/.exec(item.file || '');
+    return match ? { ...item, file: match[1] } : item;
+  });
 }
 
 // ---------- ساخت یک عنصر با متن امن ----------
