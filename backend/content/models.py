@@ -97,8 +97,8 @@ class CalendarEvent(models.Model):
 class Download(models.Model):
     title = models.CharField("عنوان فایل", max_length=250)
     category = models.CharField("دسته‌بندی", max_length=80, blank=True)
-    description = models.CharField("توضیح کوتاه", max_length=300, blank=True)
-    file = models.FileField("فایل", upload_to="downloads/")
+    description = models.CharField("توضیح کوتاه", max_length=500, blank=True)
+    file = models.FileField("فایل", upload_to="downloads/", max_length=500)
     ext = models.CharField("پسوند فایل", max_length=10, blank=True, editable=False)
     size = models.PositiveBigIntegerField("حجم فایل (بایت)", null=True, blank=True, editable=False)
     download_count = models.PositiveIntegerField("تعداد دانلود", default=0, editable=False)
