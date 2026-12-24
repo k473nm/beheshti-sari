@@ -1,0 +1,347 @@
+/* =========================================================
+   لایهٔ تازهٔ رابط کاربری: انیمیشن‌ها، جزئیات و بخش‌های جدید
+   این فایل بعد از style.css و glass.css بارگذاری می‌شود.
+   ========================================================= */
+
+:root {
+  --tint-1: 53, 229, 255;
+  --tint-2: 71, 120, 255;
+  --tint-3: 139, 92, 246;
+  --tint-4: 245, 158, 11;
+  --tint-5: 34, 197, 94;
+  --tint-6: 244, 114, 182;
+}
+
+/* ---------- ورود نرم صفحه ---------- */
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+main { animation: page-in .55s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* ---------- بخش اصلی (Hero) ---------- */
+.hero { position: relative; overflow: hidden; isolation: isolate; min-height: 86svh; }
+.hero::before {
+  content: ""; position: absolute; inset: -22% -12%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(46% 42% at 22% 38%, rgb(var(--tint-1) / .30), transparent 70%),
+    radial-gradient(40% 40% at 72% 20%, rgb(var(--tint-2) / .28), transparent 72%),
+    radial-gradient(34% 36% at 60% 82%, rgb(var(--tint-3) / .22), transparent 74%);
+  filter: blur(4px);
+  animation: hero-aurora 15s ease-in-out infinite alternate;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 72%);
+  mask-image: linear-gradient(to left, #000, transparent 72%);
+}
+:root[data-theme="light"] .hero::before {
+  background:
+    radial-gradient(46% 42% at 22% 38%, rgb(var(--tint-1) / .20), transparent 70%),
+    radial-gradient(40% 40% at 72% 20%, rgb(var(--tint-2) / .18), transparent 72%),
+    radial-gradient(34% 36% at 60% 82%, rgb(var(--tint-3) / .15), transparent 74%);
+}
+:root[data-theme="light"] .hero::after {
+  background-image:
+    linear-gradient(rgba(23, 40, 61, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 40, 61, .06) 1px, transparent 1px);
+}
+@keyframes hero-aurora {
+  0% { transform: translate3d(2%, -1%, 0) scale(1); }
+  100% { transform: translate3d(-3%, 2%, 0) scale(1.1); }
+}
+.hero-content { z-index: 1; }
+.hero-lead { color: var(--muted); margin: 4px 0 22px; max-width: 52ch; font-size: 1.02rem; }
+
+.hero h1 .grad {
+  display: inline-block;
+  background: linear-gradient(100deg, var(--accent) 0%, #a6f1ff 28%, var(--accent-2) 55%, var(--accent) 82%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine-text 8s linear infinite;
+}
+:root[data-theme="light"] .hero h1 .grad {
+  background-image: linear-gradient(100deg, #0785a5 0%, #2f9fd0 28%, #315fc5 55%, #0785a5 82%);
+}
+@keyframes shine-text { to { background-position: 220% 0; } }
+
+.hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 13px; border-radius: 999px; font-size: .84rem;
+  color: var(--text); background: rgba(255, 255, 255, .07);
+  border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+:root[data-theme="light"] .hero-tag { background: rgba(255, 255, 255, .75); }
+.hero-tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.hero-tag.live .dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+@keyframes pulse-dot { 50% { opacity: .35; transform: scale(.65); } }
+
+.hero-content > * { animation-duration: .85s; }
+.hero-content > :nth-child(2) { animation-delay: .12s; }
+.hero-content > :nth-child(3) { animation-delay: .24s; }
+.hero-content > :nth-child(4) { animation-delay: .36s; }
+.hero-content > :nth-child(5) { animation-delay: .48s; }
+
+/* ---------- کارت‌های دسترسی سریع: رنگ اختصاصی و حرکت بیشتر ---------- */
+.quick .card { --tint: var(--tint-1); position: relative; }
+.quick .card:nth-child(2) { --tint: var(--tint-3); }
+.quick .card:nth-child(3) { --tint: var(--tint-4); }
+.quick .card:nth-child(4) { --tint: var(--tint-2); }
+.quick .card:nth-child(5) { --tint: var(--tint-5); }
+.quick .card .icon {
+  background: linear-gradient(145deg, rgb(var(--tint) / .30), rgb(var(--tint) / .06)) !important;
+  border-color: rgb(var(--tint) / .38) !important;
+  transition: transform .4s cubic-bezier(.2, .9, .3, 1.4), box-shadow .3s;
+}
+.quick .card:hover .icon {
+  transform: translateY(-4px) scale(1.12) rotate(-8deg);
+  box-shadow: 0 12px 26px rgb(var(--tint) / .35) !important;
+}
+.quick .card::after {
+  content: ""; position: absolute; inset-inline: 18px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, rgb(var(--tint) / .95), rgb(var(--tint) / .15));
+  transform: scaleX(0); transform-origin: right;
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+}
+.quick .card:hover::after { transform: scaleX(1); }
+.quick .card b { font-size: 1.04rem; }
+
+/* ---------- عنوان بخش‌ها و صفحه‌ها ---------- */
+.section h2 { padding-bottom: 14px; }
+.section h2::before { top: .3em; bottom: auto; height: 1.05em; }
+.section h2::after {
+  content: ""; position: absolute; inset-inline-start: 16px; bottom: 0;
+  width: min(120px, 45%); height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent);
+}
+.page-title {
+  position: relative; padding-bottom: 14px; padding-inline-end: 56px;
+  font-size: clamp(1.8rem, 4.6vw, 2.5rem); line-height: 1.4;
+}
+.page-title::after {
+  content: ""; position: absolute; inset-inline-start: 0; bottom: 0;
+  width: 76px; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+.page-lead { margin: -8px 0 26px; color: var(--muted); max-width: 62ch; }
+
+/* ---------- کارت‌ها: حرکت نرم‌تر و بزرگ‌نمایی تصویر ---------- */
+.card { transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .25s ease, background .25s ease, box-shadow .3s ease; }
+.news-card .news-img { transition: transform .55s cubic-bezier(.2, .7, .2, 1); }
+.news-card:hover .news-img { transform: scale(1.06); }
+.news-card .tag { transition: background .25s ease, border-color .25s ease; }
+.news-card:hover .tag { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ---------- آمار: نوار رنگی و عدد گرادیانی ---------- */
+.site-stat { position: relative; overflow: hidden; }
+.site-stat::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: .9;
+}
+.site-stat-number {
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- سال تأسیس: درخشش متحرک ---------- */
+.since-year {
+  background: linear-gradient(120deg, var(--accent) 0%, #9df0ff 30%, var(--accent-2) 60%, var(--accent) 85%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine-text 9s linear infinite;
+}
+:root[data-theme="light"] .since-year {
+  background-image: linear-gradient(120deg, #0785a5 0%, #2f9fd0 30%, #315fc5 60%, #0785a5 85%);
+}
+
+/* ---------- بخش درباره مدرسه و راه‌های ارتباطی ---------- */
+.about-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: stretch; }
+.about-card, .info-card { gap: 12px; padding: 26px; }
+.about-card h3 { font-size: 1.12rem; }
+.about-card p { color: var(--muted); line-height: 2; }
+.about-points { display: grid; gap: 9px; margin: 4px 0 0; padding: 0; list-style: none; }
+.about-points li { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); line-height: 1.9; }
+.about-points li::before { content: "✦"; color: var(--accent); line-height: 1.9; }
+.info-list { display: grid; gap: 10px; }
+.info-row {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: 16px; background: rgba(255, 255, 255, .04);
+  transition: border-color .2s ease, transform .2s ease;
+}
+:root[data-theme="light"] .info-row { background: rgba(255, 255, 255, .7); }
+.info-row:hover { border-color: var(--accent); transform: translateX(-3px); }
+a.info-row:hover { color: inherit; }
+.info-icon {
+  display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px;
+  font-size: 1.2rem; border-radius: 12px;
+  background: linear-gradient(145deg, rgb(var(--tint-1) / .22), rgb(var(--tint-2) / .08));
+  border: 1px solid var(--border);
+}
+.info-row b { display: block; font-size: .96rem; }
+.info-row small { display: block; color: var(--muted); line-height: 1.9; }
+.info-row.hours-row { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.info-card .btn { align-self: flex-start; margin-top: 4px; }
+
+/* ---------- پاورقی: ساعات کاری ---------- */
+.footer-hours {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  padding: 6px 16px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .04);
+  color: var(--text); font-size: .86rem;
+}
+:root[data-theme="light"] .footer-hours { background: rgba(255, 255, 255, .7); }
+
+/* ---------- بوکمارک ---------- */
+.bookmark-trigger {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 7px 12px; border: 1px solid var(--glass-border, var(--border));
+  border-radius: 999px; color: var(--text); background: var(--glass-bg, var(--surface));
+  font: inherit; font-size: .88rem; cursor: pointer;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+.bookmark-trigger:hover { border-color: var(--accent); color: var(--accent); }
+.bookmark-trigger svg { width: 18px; height: 18px; flex: none; }
+.bookmark-trigger .bookmark-count {
+  position: absolute; top: -5px; inset-inline-start: -4px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center; border-radius: 999px;
+  font-size: .68rem; font-weight: 700; line-height: 1; color: #021019;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+}
+.bookmark-trigger .bookmark-count[hidden] { display: none; }
+
+.bookmark-btn {
+  display: inline-grid; place-items: center; flex: none;
+  width: 36px; height: 36px; padding: 0; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 12px;
+  color: var(--text); background: var(--surface);
+  transition: transform .2s ease, color .2s ease, background .2s ease, border-color .2s ease;
+}
+.bookmark-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
+.bookmark-btn:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+.bookmark-btn[aria-pressed="true"] { color: #021019; background: var(--accent); border-color: var(--accent); }
+.bookmark-btn[aria-pressed="true"] svg { fill: currentColor; }
+.bookmark-tool { display: inline-flex; align-items: center; gap: 8px; }
+.bookmark-tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
+.bookmark-tool[aria-pressed="true"] svg { fill: currentColor; }
+.news-card > .bookmark-btn {
+  position: absolute; top: 10px; inset-inline-end: 10px; z-index: 3;
+  color: #fff; background: rgba(5, 13, 25, .55); border-color: rgba(255, 255, 255, .28);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.news-card > .bookmark-btn:hover { color: var(--accent); border-color: var(--accent); }
+.news-card > .bookmark-btn[aria-pressed="true"] { color: #021019; background: var(--accent); border-color: var(--accent); }
+.page-title > .bookmark-btn {
+  position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%);
+  width: 42px; height: 42px; border-radius: 14px;
+}
+.page-title > .bookmark-btn:hover { transform: translateY(-50%) scale(1.05); }
+
+.bookmarks-overlay[hidden] { display: none !important; }
+.bookmarks-overlay {
+  position: fixed; inset: 0; z-index: 210; display: flex; justify-content: center; align-items: flex-start;
+  padding: min(11vh, 96px) 16px 24px;
+  background: rgba(1, 7, 16, .62);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.bookmarks-panel {
+  width: min(620px, 100%); max-height: min(74vh, 660px); overflow: auto; padding: 22px;
+  border: 1px solid var(--glass-border, var(--border)); border-radius: 24px;
+  color: var(--text); background: var(--glass-bg, var(--bg));
+  box-shadow: var(--glass-rim, none), 0 28px 90px rgba(0, 0, 0, .4);
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+}
+:root[data-theme="light"] .bookmarks-panel { background: rgba(255, 255, 255, .94); }
+.bookmarks-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.bookmarks-heading b { font-size: 1.12rem; }
+.bookmarks-close {
+  width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 50%;
+  color: var(--text); background: var(--surface); font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.bookmarks-hint { margin: 6px 2px 12px; color: var(--muted); font-size: .88rem; }
+.bookmarks-list { display: grid; gap: 8px; }
+.bookmark-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+}
+.bookmark-item > a { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.bookmark-item > a b { overflow-wrap: anywhere; }
+.bookmark-item > a small { color: var(--muted); font-size: .8rem; }
+.bookmark-item:hover { border-color: var(--accent); }
+.bookmark-remove {
+  flex: none; width: 34px; height: 34px; padding: 0; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 10px;
+  color: var(--muted); background: transparent; font: inherit; font-size: 1.1rem;
+  transition: color .2s ease, border-color .2s ease;
+}
+.bookmark-remove:hover { color: #f87171; border-color: #f87171; }
+.bookmark-empty { padding: 14px 4px; color: var(--muted); }
+body.bookmarks-open { overflow: hidden; }
+
+/* ---------- صفحهٔ ۴۰۴ تازه ---------- */
+.nf { padding-top: 34px; max-width: 700px; gap: 12px; }
+.nf-stage { position: relative; display: grid; place-items: center; width: 100%; padding: 6px 0 2px; }
+.nf-orbit {
+  position: absolute; top: 50%; left: 50%; width: min(78vw, 360px); aspect-ratio: 1;
+  margin: -min(39vw, 180px) 0 0 -min(39vw, 180px);
+  border-radius: 50%; pointer-events: none;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: nf-spin 22s linear infinite;
+}
+.nf-orbit::before, .nf-orbit::after {
+  content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 16px var(--accent);
+}
+.nf-orbit::before { top: -5px; left: 50%; }
+.nf-orbit::after { bottom: -5px; left: 50%; background: var(--accent-2); }
+@keyframes nf-spin { to { transform: rotate(360deg); } }
+.nf-code { position: relative; z-index: 1; margin: 0; }
+.nf-kicker { margin-top: 4px; }
+.nf-text { max-width: 46ch; margin: 0 auto; }
+.nf-suggest { display: grid; gap: 10px; width: 100%; margin-top: 14px; }
+.nf-suggest-title { color: var(--muted); font-size: .9rem; }
+.nf-links a {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; font-size: .92rem; color: var(--text);
+  background: var(--glass-bg-flat, var(--surface)); border: 1px solid var(--border); border-radius: 999px;
+  transition: color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.nf-links a:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+.nf-hours {
+  margin-top: 14px; padding: 6px 16px; border-radius: 999px; font-size: .86rem;
+  color: var(--muted); border: 1px solid var(--border); background: rgba(255, 255, 255, .04);
+}
+
+/* ---------- موبایل ---------- */
+@media (max-width: 850px) {
+  .about-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .bookmark-trigger { width: 38px; min-width: 38px; height: 38px; padding: 8px; }
+  .bookmark-trigger .label { display: none; }
+  .bookmarks-panel { padding: 16px; border-radius: 18px; }
+  .about-card, .info-card { padding: 20px; }
+  .hero { min-height: 76svh; }
+  .hero-lead { font-size: .95rem; }
+  .hero-tags { gap: 6px; }
+  .hero-tag { font-size: .78rem; padding: 4px 10px; }
+  .page-title { padding-inline-end: 50px; }
+  .page-title > .bookmark-btn { width: 38px; height: 38px; border-radius: 12px; }
+  .nf { padding-top: 18px; }
+}
+
+/* ---------- احترام به کاهش حرکت ---------- */
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none; }
+  .hero::before, .hero h1 .grad, .since-year, .hero-tag.live .dot, .nf-orbit { animation: none !important; }
+  .quick .card .icon, .quick .card::after, .news-card .news-img, .info-row,
+  .bookmark-btn, .bookmark-trigger, .nf-links a { transition: none !important; }
+  .quick .card:hover .icon, .news-card:hover .news-img, .info-row:hover,
+  .nf-links a:hover, .bookmark-btn:hover, .page-title > .bookmark-btn:hover { transform: none !important; }
+}
