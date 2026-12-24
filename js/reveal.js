@@ -1,10 +1,10 @@
 // ظاهر شدن تدریجی عناصر هنگام اسکرول.
 // هر قاعده: [انتخابگر CSS، جهت]. جهت 'alt' یعنی یکی از راست و یکی از چپ.
 const REVEAL_RULES = [
-  ['.section h2, .page-title, .month-title', 'right'],
-  ['.quick .card, .news-card, .honor-card, .stat, .download-card, .channel, .site-stat', 'up'],
+  ['.section h2, .page-title, .page-lead, .month-title', 'right'],
+  ['.quick .card, .news-card, .honor-card, .stat, .download-card, .channel, .site-stat, .about-card, .info-card', 'up'],
   ['.gallery figure', 'alt'],
-  ['.location-card, .event', 'right'],
+  ['.location-card, .event, .info-row', 'right'],
   ['.since > *', 'up']
 ];
 
@@ -24,7 +24,7 @@ function prepare(element) {
   const siblings = [...element.parentElement.children].filter(child => child.matches(REVEAL_SELECTOR));
   const index = siblings.indexOf(element);
   element.dataset.reveal = rule === 'alt' ? (index % 2 === 0 ? 'right' : 'left') : rule;
-  element.style.setProperty('--delay', `${(index % 4) * 90}ms`);   // ورود پله‌ای
+  element.style.setProperty('--delay', `${(index % 6) * 80}ms`);   // ورود پله‌ای
   observer.observe(element);
 }
 
