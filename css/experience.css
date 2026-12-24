@@ -118,7 +118,8 @@ main { animation: page-in .55s cubic-bezier(.2, .7, .2, 1) both; }
   background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent);
 }
 .page-title {
-  position: relative; padding-bottom: 14px; padding-inline-end: 56px;
+  position: relative; display: inline-block; max-width: 100%;
+  margin-bottom: 8px; padding-bottom: 14px; padding-inline-end: 56px;
   font-size: clamp(1.8rem, 4.6vw, 2.5rem); line-height: 1.4;
 }
 .page-title::after {
@@ -126,7 +127,7 @@ main { animation: page-in .55s cubic-bezier(.2, .7, .2, 1) both; }
   width: 76px; height: 4px; border-radius: 4px;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
 }
-.page-lead { margin: -8px 0 26px; color: var(--muted); max-width: 62ch; }
+.page-lead { margin: 0 0 26px; color: var(--muted); max-width: 62ch; }
 
 /* ---------- کارت‌ها: حرکت نرم‌تر و بزرگ‌نمایی تصویر ---------- */
 .card { transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .25s ease, background .25s ease, box-shadow .3s ease; }
@@ -289,7 +290,7 @@ body.bookmarks-open { overflow: hidden; }
 .nf-stage { position: relative; display: grid; place-items: center; width: 100%; padding: 6px 0 2px; }
 .nf-orbit {
   position: absolute; top: 50%; left: 50%; width: min(78vw, 360px); aspect-ratio: 1;
-  margin: -min(39vw, 180px) 0 0 -min(39vw, 180px);
+  margin: calc(min(39vw, 180px) * -1) 0 0 calc(min(39vw, 180px) * -1);
   border-radius: 50%; pointer-events: none;
   border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
   animation: nf-spin 22s linear infinite;
