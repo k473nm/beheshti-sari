@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050d19">
   <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="refresh" content="0; url=https://beheshti-sari-api.vercel.app/admin/">
   <title>پنل مدیریت</title>
   <script>
     (() => {
@@ -16,24 +17,30 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=25">
+  <link rel="stylesheet" href="../css/style.css?v=26">
   <link rel="stylesheet" href="../css/glass.css?v=1">
 </head>
 <body>
   <main class="admin">
     <h1 class="page-title">پنل مدیریت</h1>
 
-    <section class="card">
-      <p>مدیریت محتوای سایت (اخبار، افتخارات، تقویم، دانلودها، گالری و کانال‌ها) از پنل Django انجام می‌شود.</p>
+    <section class="card admin-entry">
+      <div class="admin-entry-brand">
+        <span class="admin-entry-logo">🎓</span>
+        <h2>دبیرستان شهید بهشتی ساری</h2>
+        <p>پنل مدیریت محتوای سایت</p>
+      </div>
+      <p>مدیریت اخبار، افتخارات، تقویم، دانلودها، گالری و کانال‌ها از پنل Django انجام می‌شود.</p>
       <p><b>نام کاربری:</b> <code>admin</code></p>
-      <p><b>رمز عبور:</b> در فایل <code>admin-login.txt</code> که به شما داده شد. بعد از اولین ورود حتماً آن را عوض کنید.</p>
-      <p><a href="https://beheshti-sari-api.vercel.app/admin/" class="back" target="_blank" rel="noopener">ورود به پنل مدیریت ↗</a></p>
+      <p><b>رمز عبور:</b> رمزی که به شما داده شد. بعد از اولین ورود حتماً آن را عوض کنید.</p>
+      <a href="https://beheshti-sari-api.vercel.app/admin/" class="btn admin-entry-btn" target="_blank" rel="noopener">ورود به پنل مدیریت ↗</a>
     </section>
 
     <p class="status" role="status"></p>
   </main>
 
-  <script src="../js/common.js?v=12"></script>
+  <script>location.replace('https://beheshti-sari-api.vercel.app/admin/');</script>
+  <script src="../js/common.js?v=16"></script>
   <script src="../js/glass.js" defer></script>
 </body>
 </html>
