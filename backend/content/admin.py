@@ -70,3 +70,10 @@ class ContactMessageAdmin(admin.ModelAdmin):
     @admin.action(description="علامت‌گذاری به عنوان خوانده‌شده")
     def mark_read(self, request, queryset):
         queryset.update(is_read=True)
+
+
+# Branding for the admin panel
+admin.site.site_header = "دبیرستان شهید بهشتی ساری — پنل مدیریت"
+admin.site.site_title = "پنل مدیریت — شهید بهشتی ساری"
+admin.site.index_title = "مدیریت محتوای سایت"
+admin.site.site_url = "https://k473nm.github.io/beheshti-sari/"
