@@ -67,6 +67,9 @@ function normalize(value) {
 
 function showArticle(item) {
   document.title = `${item.title} | دبیرستان شهید بهشتی ساری (سمپاد ساری)`;
+  // نسخهٔ استاتیک خبر، نسخهٔ اصلی برای موتورهای جست‌وجو است
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.href = `${SITE_ROOT}news/${encodeURIComponent(item.id)}.html`;
   const back = el('a', 'back', '→ همه‌ی اخبار');
   back.href = 'news.html';
   const article = el('article', 'article');
