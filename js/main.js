@@ -39,6 +39,8 @@ async function renderChannels() {
   try {
     // فقط آدرس‌های http/https پذیرفته می‌شوند
     const channels = (await getData('channels')).filter(item => /^https?:\/\//i.test(item.url));
+    // پاک‌کردن کارت‌های ثابت SEO تا هر کانال و شماره تماس فقط یک بار نمایش داده شود
+    box.replaceChildren();
     // کارت‌های کانال و راه ارتباط تلفنی در یک ردیف/شبکه نمایش داده می‌شوند
     section.hidden = false;
     for (const item of channels) {

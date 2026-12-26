@@ -1,0 +1,17 @@
+/* ---------- کانال‌های اطلاع‌رسانی: کارت‌های پهن‌تر ---------- */
+.channels {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+}
+.channel {
+  gap: 18px;
+  padding: 26px 28px;
+}
+.channel b { font-size: 1.08rem; }
+.channel small { margin-top: 3px; font-size: .95rem; }
+.channel-icon { width: 56px; height: 56px; font-size: 1.7rem; border-radius: 16px; }
+
+@media (max-width: 640px) {
+  .channels { grid-template-columns: 1fr; }
+  .channel { padding: 22px 20px; }
+}
